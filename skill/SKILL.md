@@ -197,6 +197,16 @@ confirm a guess, give a name, say two labels are one person, say a label mixes t
 lines unclear, which makes them `Epäselvä`, or say they do not know; a question the user cannot
 settle from the text is asked again with its context.
 
+A guess at who says a line, or each part of a line that holds two voices, reads the lines around
+it as a conversation first: who in the meeting would say that to whom, given each person's role
+and the work each did, and whether the next line answers it. On 30.11.2026 a question guessed that
+the user, a developer of the app, asked the designer "Eikö tää oo sun designista?" about a view
+copied from the client's old app, and the user answered "emma kysyy designista. clara vastaa: ei
+suoraan. cmon yritäppä ens kerralla pohtia vähän onko dialogissa järkeä clauden puolella ens
+kerralla". Claude's reading: a question comes from someone who does not know its answer, so the
+one who built what it asks about is an unlikely asker, and someone who did neither the work nor
+the design, such as the project manager, is the likelier one.
+
 A `transcript.md` whose first line under the title starts `Huonepalaveri:` is of a meeting held
 in one room while a call ran on the Mac, as on 23.11.2026, when three people sat around one
 MacBook and a colleague's laptop was in the call. The call track held sound for under a tenth of
