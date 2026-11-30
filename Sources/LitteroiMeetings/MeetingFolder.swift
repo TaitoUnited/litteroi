@@ -176,7 +176,7 @@ public struct MeetingFolder: Hashable, Sendable {
     /// minutes were written. Transcripts and minutes are kept.
     public static let audioKept: TimeInterval = 14 * 24 * 60 * 60
 
-    /// Deletes both tracks, the screen videos and their browser copies of every meeting whose minutes are older than
+    /// Deletes both tracks, the screen videos, their browser copies and the frames saved from them of every meeting whose minutes are older than
     /// `audioKept`, and returns those meetings. A meeting not finished yet keeps its recordings.
     @discardableResult
     public static func deleteOldAudio(in root: URL = defaultRoot, now: Date = .now) -> [MeetingFolder] {
@@ -195,6 +195,7 @@ public struct MeetingFolder: Hashable, Sendable {
                 try? files.removeItem(at: screen)
                 try? files.removeItem(at: meeting.browserCopy(of: screen))
             }
+            try? files.removeItem(at: meeting.shotFolder)
             return true
         }
     }

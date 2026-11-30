@@ -8,7 +8,8 @@ description: Finish Litteroi meetings: transcribe, name the speakers, rewrite in
 Run bare, this finishes every meeting under `~/Litteroi` that is not finished yet. The audio and
 the screen videos never leave the Mac and no session opens them; the transcript, the names
 `litteroi-cli` reads from the screen videos on the Mac and whose tile the call outlined as speaking
-go to Claude.
+go to Claude. The one exception is the frames the skill picks for the PDF, as "The share in
+Slack" says.
 
 ## Steps
 
@@ -426,6 +427,30 @@ note that a machine transcribed the recording and Claude corrected it for readin
 `muistio.md` and every line with its time; without `--minutes` it holds only the speakers of
 `muistio.md`. Read it and look at every page before the reply hands it
 over.
+
+The PDF shows the screen where the meeting talks about a feature, such as a view of the app, a
+bug or a design, while the screen showed it: "pdf should include private screenshots if some
+feature is talked about in the future and now", the user said on 30.11.2026. Before writing the
+PDF, pick from `korjattu.md` each stretch that talks about a feature and a moment or two in it,
+and save those frames, which `shot` writes into the meeting's `kuvat/` and whose paths it prints:
+
+```bash
+~/Applications/Litteroi.app/Contents/MacOS/litteroi-cli shot \
+  ~/Litteroi/<meeting> 00:14:40 00:17:20
+```
+
+Look at each frame, and keep one per view that shows the feature being talked about; leave out a
+frame of something else, such as Slack's channel list or a mail. Crop each kept frame to the part
+that shows the feature, with `@left,top,width,height` in shares of the screen, such as
+`00:17:20@0.09,0.14,0.55,0.72`, and look at the crop again. The PDF goes to Slack, so a crop leaves
+out the menu bar, the browser's tabs and address bar, other windows, Slack's sidebar and threads,
+search fields and every camera picture of a person. Then list the frames in the meeting's
+`kuvat.txt`, one a line, such as `[00:17:20] 0.09,0.14,0.55,0.72 Sisällön ajastus uudessa
+Managerissa`, with a caption in the meeting's language that says what the picture shows and
+where, and `pdf` puts each under the line said at its time. A meeting with no screen video, or
+whose screen showed no feature it talked about, gets no `kuvat.txt`. The reply names each picture
+by its time and caption. The watcher deletes `kuvat/` with the videos after 14 days, so a PDF
+written after that warns that it found no frame and holds no pictures.
 
 The share is a post, or a reply in a thread, with the PDF attached, and its text is what the
 attendees should do, from the action items of `muistio.md`: one line per person, the name and that

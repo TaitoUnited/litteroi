@@ -66,7 +66,10 @@ user who each speaker is, then writes the corrected transcript and the minutes.
   export <meeting folder> <folder>` writes a finished meeting's minutes and corrected transcript as
   `<meeting>.md` into the folder, which the skill points at the meeting's Claude Code project.
   `litteroi-cli pdf <meeting folder> <folder>` writes its corrected transcript as an A4 PDF to
-  share, `--minutes` with the minutes.
+  share, `--minutes` with the minutes, with each frame `kuvat.txt` lists, as `[00:17:20]
+  0.09,0.14,0.55,0.72 Caption`, cut from the screen video under the line said at its time.
+  `litteroi-cli shot <meeting folder> <hh:mm:ss[@left,top,width,height]>...` saves those frames
+  into the meeting's `kuvat/` for the skill to look at first.
 - Skill: it runs `~/Applications/Litteroi.app/Contents/MacOS/litteroi-cli` and is installed with
   `ln -s ~/Projects/litteroi/skill ~/.claude/skills/litteroi`.
 - Update: `scripts/update.sh`, which the skill runs first, pulls main and installs the newest

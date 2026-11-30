@@ -7,7 +7,7 @@ struct LitteroiCLI: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "litteroi-cli",
         abstract: "Litteroi suomenkielisen palaverin äänitiedostoista.",
-        subcommands: [Transcribe.self, TranscribePending.self, Live.self, Words.self, Names.self, Speakers.self, Status.self, Page.self, Export.self, PDF.self],
+        subcommands: [Transcribe.self, TranscribePending.self, Live.self, Words.self, Names.self, Speakers.self, Status.self, Page.self, Export.self, Shot.self, PDF.self],
         defaultSubcommand: Transcribe.self
     )
 }
@@ -309,9 +309,36 @@ struct Export: ParsableCommand {
     }
 }
 
-struct PDF: ParsableCommand {
+struct Shot: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
-        abstract: "Kirjoittaa valmiin palaverin korjatun litteraatin A4-PDF:ksi jaettavaksi, kuten Slackiin: otsikko, huomautus konelitteroinnista, puhujat muistiosta ja jokainen rivi aikaleimoineen. Tulostaa tiedoston polun."
+        abstract: "Tallentaa näyttövideon ruudun annetuilta hetkiltä JPEG-kuviksi palaverikansion kuvat-kansioon, jotta skill voi katsoa ne ennen kuin lisää ne kuvat.txt:hen PDF:ää varten. Tulostaa kunkin kuvan polun."
+    )
+
+    @Argument(help: "Palaverikansio.")
+    var folder: String
+
+    @Argument(help: "Hetket muodossa hh:mm:ss, rajattuna hh:mm:ss@vasen,ylä,leveys,korkeus osuuksina ruudusta, kuten 00:12:34@0,0.08,0.78,0.85.")
+    var moments: [String]
+
+    func run() async throws {
+        let meeting = MeetingFolder(url: URL(filePath: folder))
+        try FileManager.default.createDirectory(at: meeting.shotFolder, withIntermediateDirectories: true)
+        for moment in moments {
+            guard let shot = MeetingShot.argument(moment) else { throw ValidationError("Hetki ei ole muotoa hh:mm:ss: \(moment)") }
+            guard let jpeg = await meeting.frame(shot) else {
+                print("Varoitus: mikään näyttövideo ei kata hetkeä \(shot.time).")
+                continue
+            }
+            let file = meeting.shotFolder.appending(path: shot.time.replacingOccurrences(of: ":", with: "") + (shot.crop == nil ? "" : "-rajattu") + ".jpg")
+            try jpeg.write(to: file, options: .atomic)
+            print(file.path)
+        }
+    }
+}
+
+struct PDF: AsyncParsableCommand {
+    static let configuration = CommandConfiguration(
+        abstract: "Kirjoittaa valmiin palaverin korjatun litteraatin A4-PDF:ksi jaettavaksi, kuten Slackiin: otsikko, huomautus konelitteroinnista, puhujat muistiosta ja jokainen rivi aikaleimoineen, ja kuvat.txt:n kuvat näyttövideolta sen rivin alla, jonka aikana ne olivat ruudulla. Tulostaa tiedoston polun."
     )
 
     @Argument(help: "Palaverikansio.")
@@ -323,12 +350,20 @@ struct PDF: ParsableCommand {
     @Flag(help: "Ottaa mukaan koko muistion, ei vain puhujia.")
     var minutes = false
 
-    func run() throws {
+    func run() async throws {
         let meeting = MeetingFolder(url: URL(filePath: folder))
         guard meeting.stage == .finished, FileManager.default.fileExists(atPath: meeting.corrected.path) else {
             throw ValidationError("Palaveri ei ole valmis: siltä puuttuu muistio.md tai korjattu.md.")
         }
-        let pdf = MeetingPDF(meeting: meeting, withMinutes: minutes)
+        var shots: [(shot: MeetingShot, jpeg: Data)] = []
+        for shot in meeting.shots {
+            if let jpeg = await meeting.frame(shot) {
+                shots.append((shot, jpeg))
+            } else {
+                print("Varoitus: kuvaa \(shot.time) ei saatu, koska mikään näyttövideo ei kata sitä.")
+            }
+        }
+        let pdf = MeetingPDF(meeting: meeting, withMinutes: minutes, shots: shots)
         let target = URL(filePath: destination)
         try FileManager.default.createDirectory(at: target, withIntermediateDirectories: true)
         let file = target.appending(path: pdf.fileName)

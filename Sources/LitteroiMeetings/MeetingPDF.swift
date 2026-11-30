@@ -2,14 +2,18 @@ import AppKit
 
 /// A finished meeting's corrected transcript as an A4 PDF to share, such as in Slack, which cuts a
 /// message long before an hour of transcript: the title, a note on how the text was made, the
-/// speakers from the minutes, or the whole minutes, and every line with its time.
+/// speakers from the minutes, or the whole minutes, and every line with its time, with each
+/// screenshot of `kuvat.txt` under the line it falls on.
 public struct MeetingPDF {
     public let meeting: MeetingFolder
     public let withMinutes: Bool
+    /// Each shot with its frame as JPEG, from `MeetingFolder.frame`.
+    public let shots: [(shot: MeetingShot, jpeg: Data)]
 
-    public init(meeting: MeetingFolder, withMinutes: Bool = false) {
+    public init(meeting: MeetingFolder, withMinutes: Bool = false, shots: [(shot: MeetingShot, jpeg: Data)] = []) {
         self.meeting = meeting
         self.withMinutes = withMinutes
+        self.shots = shots
     }
 
     static let page = CGSize(width: 595.28, height: 841.89)
@@ -126,9 +130,29 @@ public struct MeetingPDF {
         }
 
         add((english ? "Transcript" : "Litterointi") + "\n", .heading)
+        var pending = shots[...]
+        func addShots(before second: Int) {
+            while let next = pending.first, next.shot.second < second {
+                pending = pending.dropFirst()
+                guard let source = CGImageSourceCreateWithData(next.jpeg as CFData, nil),
+                      let image = CGImageSourceCreateImageAtIndex(source, 0, nil), image.width > 0
+                else { continue }
+                let body = Self.page.width - 2 * Self.margin
+                let scale = min(body / CGFloat(image.width), Self.maxShotHeight / CGFloat(image.height))
+                let attachment = NSTextAttachment()
+                attachment.image = NSImage(cgImage: image, size: .zero)
+                attachment.bounds = CGRect(x: 0, y: 0, width: CGFloat(image.width) * scale, height: CGFloat(image.height) * scale)
+                let picture = NSMutableAttributedString(attachment: attachment)
+                picture.append(NSAttributedString(string: "\n"))
+                picture.addAttributes(Self.style(.shot), range: NSRange(location: 0, length: picture.length))
+                out.append(picture)
+                add(([next.shot.time] + (next.shot.caption.isEmpty ? [] : [next.shot.caption])).joined(separator: " ") + "\n", .caption)
+            }
+        }
         let corrected = try String(contentsOf: meeting.corrected, encoding: .utf8)
         for line in corrected.split(separator: "\n").map(String.init) where !line.hasPrefix("# ") {
             if let match = line.wholeMatch(of: #/\[(\d\d:\d\d:\d\d)\] \*\*(.+?):\*\* ?(.*)/#) {
+                addShots(before: MeetingShot.parse("[\(match.1)]").first?.second ?? 0)
                 add(String(match.1) + " ", .time)
                 add(String(match.2) + ": ", .label)
                 out.append(Self.inline(String(match.3) + "\n", .line))
@@ -136,8 +160,12 @@ public struct MeetingPDF {
                 out.append(Self.inline(line + "\n", .line))
             }
         }
+        addShots(before: .max)
         return out
     }
+
+    /// Short enough that a shot and its caption fit on a page with room to spare.
+    static let maxShotHeight: CGFloat = 420
 
     static let speakerHeadings: Set<String> = ["Puhujat", "Speakers"]
 
@@ -157,7 +185,7 @@ public struct MeetingPDF {
         return out
     }
 
-    enum Kind { case title, heading, body, bullet, bulletLabel, time, label, line }
+    enum Kind { case title, heading, body, bullet, bulletLabel, time, label, line, shot, caption }
 
     static func font(size: CGFloat, bold: Bool) -> NSFont {
         NSFont(name: bold ? "HelveticaNeue-Bold" : "HelveticaNeue", size: size)
@@ -189,6 +217,10 @@ public struct MeetingPDF {
             bold = true; paragraph.paragraphSpacing = 5
         case .line:
             paragraph.paragraphSpacing = 5
+        case .shot:
+            paragraph.lineHeightMultiple = 1; paragraph.paragraphSpacingBefore = 4; paragraph.paragraphSpacing = 2
+        case .caption:
+            size = 9; color = .darkGray; paragraph.paragraphSpacing = 10
         }
         return [.font: font(size: size, bold: bold), .foregroundColor: color, .paragraphStyle: paragraph]
     }
