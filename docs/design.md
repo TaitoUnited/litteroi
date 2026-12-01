@@ -433,14 +433,16 @@
 - The screen videos show what was shared and the participants' video, so they stay on the Mac
   like the audio: the skill reads only text, and no session opens them. The names read from them
   go to Claude like the names in the transcript, with which of them had the outlined tile while
-  each line was said, and the other text on the screen does not. The one exception, since
+  each line was said, and the other text on the screen does not. One exception, since
   30.11.2026, is the frames that go into the PDF: "pdf should include private screenshots if some
   feature is talked about in the future and now", the user said. The skill picks moments where
   the meeting talks about a feature, `litteroi-cli shot` saves those frames into the meeting's
   `kuvat/`, and Claude looks at each, so those frames go to Anthropic. Claude keeps a frame only
   when it shows the feature and crops it to that part, leaving out other windows, the menu bar,
-  the browser's tabs and every camera picture of a person, since the PDF goes to Slack. The
-  watcher deletes `kuvat/` with the videos after 14 days.
+  the browser's tabs and every camera picture of a person, since the PDF goes to Slack. Since
+  1.12.2026 Claude also looks at frames of the call to see who was in it and who spoke, as the
+  user asked: "please look at the recording always". The watcher deletes `kuvat/` with the videos
+  after 14 days.
 - Voice profiles that recognise people across meetings are biometric data (GDPR Art. 9) and need
   each person's explicit consent. Until then, the user names the speakers when the skill asks.
 - The transcript goes to Claude with its names. Hiding the names of a hand-written list first

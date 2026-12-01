@@ -8,8 +8,9 @@ description: Finish Litteroi meetings: transcribe, name the speakers, rewrite in
 Run bare, this finishes every meeting under `~/Litteroi` that is not finished yet. The audio and
 the screen videos never leave the Mac and no session opens them; the transcript, the names
 `litteroi-cli` reads from the screen videos on the Mac and whose tile the call outlined as speaking
-go to Claude. The one exception is the frames the skill picks for the PDF, as "The share in
-Slack" says.
+go to Claude. The exceptions are the frames the session looks at to see who was in the call and
+who spoke, as "Asking who spoke" says, and those it picks for the PDF, as "The share in Slack"
+says.
 
 ## Steps
 
@@ -262,6 +263,25 @@ tekstiä toisesta ikkunasta aina ota huomioon että ruudulla ei valtsii oo koko 
 user said on 20.11.2026, after a question asked whether to leave out such a name. Someone in the
 event who matches no speaker is named in the questions, so the user can say whether they spoke.
 
+Before the questions are written, look at the screen video: a frame from early in the call, and a
+frame at each label's quoted lines, which `shot` saves into the meeting's `kuvat/`:
+
+```bash
+~/Applications/Litteroi.app/Contents/MacOS/litteroi-cli shot \
+  ~/Litteroi/<meeting> 00:03:30 00:23:20 00:56:35
+```
+
+The call's tiles name who was in the call, those without a camera too, and the tile the call app
+outlines, or the one face that talks, shows who speaks. A guess rests on that first and on the
+lines after it, in Teams, Signal and every other call app the tool reads no outline from: "its jan.
+please look at the screen theyre clearly the only one speaking and opening their mouth", "please
+look at the screen in the future its clearly mitja" and "mikael is in the call as you can see
+please look at the recording always", the user said on 1.12.2026, after a Teams question guessed
+Tero Kotti, who was not in the call, and asked whether Mikael Kemppainen had been there. A frame
+of another window says nothing about the call: take another moment. A word the shared screen
+shows, such as ON-numero on a Planner task, settles what Whisper misheard. These frames go to
+Anthropic like those of the PDF.
+
 `puhujat-ruudulla.txt` says whose tile Google Meet outlined as speaking while each label's words
 were said, read from every frame of the screen videos. Its first lines hold one speaker label
 each, tab-separated: the label, the seconds of its words, the seconds of those with an outlined
@@ -299,7 +319,7 @@ videos that was transcribed before 17.11.2026 gets the file in a few seconds wit
 - The file knows only the time Meet's tiles were on the screen, which the outlined seconds show:
   while the user looked at another window there is nothing, and a tile whose name is hidden or cut
   short is left out. Teams, Signal and other call apps are not read, so for those, and for a label
-  with no outlined seconds, the guess rests on the lines as before.
+  with no outlined seconds, the frames the session looks at carry the guess.
 
 `kysymykset.md` holds the same questions as a numbered list in Markdown, each context line a
 sub-item in the transcript's own form, `[00:12:06] **Puhuja 2:** text`, so the page plays it.
@@ -310,7 +330,10 @@ an empty field answers `kyllä`: `Jätetäänkö X pois?` when leaving X out is 
 question whose yes means the other choice.
 
 A question, its quoted lines and its field fit on the page's first screen without scrolling. The
-question's own line is the label, the guess and what it rests on, in at most 250 characters. Under
+question's own line is the label, the guess and what it rests on, in at most 250 characters. The
+question mark follows the guessed name, as `**Puhuja 4**: Ville Suvilaakso? Meks Ulkomainonta Oy:n
+Ville...`, so it does not read as a doubt about the organisation: "why is the meks in question
+marks?", the user asked on 1.12.2026 about `Ville Suvilaakso (Meks Ulkomainonta Oy)?`. Under
 it stand at most three quoted lines, each cut to under 100 characters, and at most six other
 times. What a yes does to single lines, such as which lines of a mixed label get which name, stays
 out of the question: step 5 works that out by the rules of `korjattu.md`, and the minutes say it.
@@ -350,8 +373,11 @@ words, so nothing is lost.
   such as a greeting, is read for this too. Keep the speaker's own wording where it already
   makes sense, with its filler words and spoken forms such as `mä` and `et`: this fixes the
   hearing, it does not turn speech into written Finnish.
-- Put `[?]` after the words of a fix that is a guess. Where no reading makes sense, write
-  `[epäselvä]`, or `[unclear]` in English, in place of the passage, never Whisper's nonsense.
+- Put `[?]` after the words of a fix that is a guess. A fix that the lines around it, the
+  glossary, the screen or a source settle is no guess and gets none, such as Whisper's `Orangin`
+  for OrangIT or `ideet` for ID:t: "why is there question mark in OrangIT:llä?", the user asked on
+  1.12.2026 about such a fix. Where no reading makes sense, write `[epäselvä]`, or `[unclear]` in
+  English, in place of the passage, never Whisper's nonsense.
 
 ## muistio.md
 
