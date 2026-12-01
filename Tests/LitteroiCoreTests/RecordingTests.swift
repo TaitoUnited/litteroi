@@ -319,6 +319,16 @@ private func sine(_ format: AVAudioFormat, seconds: Double, amplitude: Float = 0
     #expect(line.clip(of: "Mitäs? Onko jotain akuuttia? ... vähän sekunniksi ...")?.clip == Clip(start: 600, end: 629.5))
 }
 
+@Test func playsTheWordsAnUnclearMarkAtAQuotesEdgeStandsFor() {
+    let heard = ["Joo.", "koska", "tässä", "VPN", "-pälin", "purkissa,", "että", "sitä", "on", "haettu."]
+    let line = TimedLine(start: 0, end: 10, words: heard.enumerated().map {
+        TimedLine.Word(start: Double($0.offset), end: Double($0.offset) + 0.8, text: $0.element)
+    })
+    #expect(line.clip(of: "...koska tässä VPN-[epäselvä]")?.clip == Clip(start: 1, end: 5.8))
+    #expect(line.clip(of: "...[epäselvä] että sitä on haettu.")?.clip == Clip(start: 1, end: 9.8))
+    #expect(line.clip(of: "koska tässä [?]")?.clip == Clip(start: 1, end: 2.8))
+}
+
 @Test func ordersScreenVideosByTheSecondTheyStartAt() throws {
     let meeting = try MeetingFolder.create(in: try temporaryFolder())
     let older = meeting.url.appending(path: "screen-1.mov")

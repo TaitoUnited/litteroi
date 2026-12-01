@@ -72,8 +72,8 @@ The tool is `~/Applications/Litteroi.app/Contents/MacOS/litteroi-cli`.
    `puhujat-ruudulla.txt` when it has them, and `~/Litteroi/sanasto.txt`, name the meeting as
    below and write `korjattu.md`, with the
    speaker labels the user has not named yet left as they are. Then write the questions about who
-   the speakers are, and the meeting's name when it is still open, into the meeting's
-   `kysymykset.md`, quoting the lines of `korjattu.md`, and write the meeting's page, where the
+   the speakers are, the meeting's name when it is still open, and each line whose `[?]` or
+   `[epäselvä]` changes what was said, as below, into the meeting's `kysymykset.md`, quoting the lines of `korjattu.md`, and write the meeting's page, where the
    user answers them. The reply gives each meeting's page address and its questions, one line
    each with the label and the guess, says to answer on the page and paste the prompt that its
    button, or `Enter` from the last answer, copies, and ends the turn there. The next-step box
@@ -130,7 +130,10 @@ plays it and keeps the cursor in that question's answer. The selected question l
 
 A quoted line under a question plays from where its quoted part is said to half a second after it
 ends, by the word times in `transcript.json`, so cut a long line to the part that matters and leave
-the rest to the page. A transcript from before 10.11.2026 has no word times and its quoted lines
+the rest to the page. An `[epäselvä]` at either end of the quote plays on to where Whisper ended
+the clause, at most five seconds on, so the user hears the words it stands for: "18 does not cover
+enough time at the end for me to figure out what the word could be", the user said on 1.12.2026
+of a quote that ended `VPN-[epäselvä]` and stopped before Whisper's `-pälin purkissa`. A transcript from before 10.11.2026 has no word times and its quoted lines
 play from the line's start; this adds them, at about 20 minutes per hour of audio:
 
 ```bash
@@ -340,6 +343,18 @@ out of the question: step 5 works that out by the rules of `korjattu.md`, and th
 A point that needs more room is split into several questions. `kysymykset.md` has no text above
 its first question: what the user should know about the recording, such as a broken screen video
 or how many lines were left out, goes in the reply.
+
+The marks get questions in every meeting, after the speakers: "lets go over ? and epäselvä as
+well", the user asked on 1.12.2026, then "yes every meeting". A line gets one when its `[?]` or
+`[epäselvä]` changes what was said, such as a decision, a date, a name, a number or who does what.
+The question names the speaker in bold, puts the reading it recommends so that yes keeps it, and
+gives Whisper's words from `transcript.md`, as `**Ville Suvilaakso** 00:48:51: jätetäänkö "tässä
+VPN-[epäselvä]" epäselväksi? Whisper kuuli "tässä VPN-pälin purkissa"`, or a better guess in the
+mark's place when the lines around it give one. A mark on a small word that any reading leaves
+meaning the same, such as a greeting, a filler or a verb of saying, is not asked, and the reply
+says how many marks the transcript has and how many the questions cover. In step 5 a yes takes the
+`[?]` off or keeps the `[epäselvä]`, words given replace the passage, and the minutes change where
+their meaning did.
 
 ## korjattu.md
 

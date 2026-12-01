@@ -68,8 +68,24 @@ public struct TimedLine: Decodable, Sendable {
             score += match.score
             from += match.last + 1
         }
-        guard let first, let last else { return nil }
+        guard var first, var last else { return nil }
+        if quote.prefixMatch(of: #/[\s.…]*\[(?:epäselvä|unclear)\]/#) != nil { first = reach(from: first, by: -1) }
+        if quote.contains(#/\[(?:epäselvä|unclear)\][\s.,;:!?…]*$/#) { last = reach(from: last, by: 1) }
         return (Clip(start: words[first].start, end: words[last].end), score)
+    }
+
+    /// An `[epäselvä]` at an edge of a quote stands for words past its matched ones, which the
+    /// listener has to hear: at least one word, on to where Whisper's punctuation ends the
+    /// clause, within five seconds of the matched edge.
+    func reach(from edge: Int, by step: Int) -> Int {
+        guard let words else { return edge }
+        var index = edge
+        while words.indices.contains(index + step), abs(words[index + step].start - words[edge].start) <= 5 {
+            index += step
+            let closing = step > 0 ? words[index].text : words.indices.contains(index - 1) ? words[index - 1].text : ""
+            if closing.last.map(".,;:!?…".contains) ?? false { break }
+        }
+        return index
     }
 
     static func tokens(_ text: String) -> [[Character]] {

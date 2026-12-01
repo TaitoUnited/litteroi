@@ -214,7 +214,10 @@
   the user picked over playing on. A line carries the time its utterance starts, and an utterance
   ran for minutes, so the quoted words came long after a click. Whisper already timed each word, so
   `transcript.json` keeps them per utterance, and the page matches each quoted part, in the
-  corrected transcript's words, to the stretch of Whisper's words most like it. `litteroi-cli
+  corrected transcript's words, to the stretch of Whisper's words most like it. An `[epäselvä]` at
+  an edge of the quote stands for words past the matched ones, so the clip runs on to where
+  Whisper's punctuation ends the clause, within five seconds, which the user asked for when a
+  clip stopped before the unclear words. `litteroi-cli
   words` adds the times to an older transcript by transcribing it again, keeping its text. The page opens with the cursor in the first unanswered question's field, as the user
   asked, so the first answer needs no key; an address that names a transcript line opens on that
   line instead, with no field in focus.
