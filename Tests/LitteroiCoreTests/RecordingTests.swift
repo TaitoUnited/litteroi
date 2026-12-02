@@ -321,7 +321,7 @@ private func sine(_ format: AVAudioFormat, seconds: Double, amplitude: Float = 0
     #expect(line.clip(of: "Mitäs? Onko jotain akuuttia? ... vähän sekunniksi ...")?.clip == Clip(start: 600, end: 635.5))
 }
 
-@Test func playsAQuoteToTheEndOfItsClauseAndAnEdgeMarksWords() {
+@Test func playsAQuoteToTheEndOfItsSentenceAndAnEdgeMarksWords() {
     let heard = ["Joo.", "koska", "tässä", "VPN", "-pälin", "purkissa,", "että", "sitä", "on", "haettu."]
     let line = TimedLine(start: 0, end: 10, words: heard.enumerated().map {
         TimedLine.Word(start: Double($0.offset), end: Double($0.offset) + 0.8, text: $0.element)
@@ -331,6 +331,13 @@ private func sine(_ format: AVAudioFormat, seconds: Double, amplitude: Float = 0
     #expect(line.clip(of: "koska tässä [?]")?.clip == Clip(start: 1, end: 5.8))
     #expect(line.clip(of: "Joo.")?.clip == Clip(start: 0, end: 0.8))
     #expect(line.clip(of: "Joo. [epäselvä]")?.clip == Clip(start: 0, end: 5.8))
+
+    let said = ["saada", "pikkusen", "käytettävämmän", "kirjasinettomia,", "mitä", "siihen", "voisi", "vähän", "muokata.", "Joo,"]
+    let clara = TimedLine(start: 0, end: 10, words: said.enumerated().map {
+        TimedLine.Word(start: Double($0.offset) * 0.5, end: Double($0.offset) * 0.5 + 0.4, text: $0.element)
+    })
+    #expect(clara.clip(of: "...pikkusen käytettävämmän [epäselvä]")?.clip == Clip(start: 0.5, end: 4.4))
+    #expect(clara.clip(of: "...pikkusen käytettävämmän kirjasinettomia, mitä")?.clip == Clip(start: 0.5, end: 4.4))
 }
 
 @Test func ordersScreenVideosByTheSecondTheyStartAt() throws {

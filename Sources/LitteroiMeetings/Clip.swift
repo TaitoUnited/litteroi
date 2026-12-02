@@ -70,21 +70,25 @@ public struct TimedLine: Decodable, Sendable {
         }
         guard var first, var last else { return nil }
         if quote.prefixMatch(of: #/[\s.…]*\[(?:epäselvä|unclear)\]/#) != nil { first = clauseStart(before: first) }
-        last = clauseEnd(after: last, pastMark: quote.contains(#/\][\s.,;:!?…]*$/#))
+        last = sentenceEnd(after: last, pastMark: quote.contains(#/\][\s.,;:!?…]*$/#))
         return (Clip(start: words[first].start, end: words[last].end), score)
     }
 
-    /// A clip ends where Whisper's punctuation ends the clause of its last quoted word, within
-    /// five seconds, since a quote cut midway or ending in a corrected word stops short of what
-    /// the question is about. A mark at the quote's end stands for at least one word more.
-    func clauseEnd(after edge: Int, pastMark: Bool) -> Int {
-        guard let words, pastMark || !Self.closesClause(words[edge].text) else { return edge }
+    /// A clip ends where Whisper's punctuation ends the sentence of its last quoted word, within
+    /// five seconds, else at the last clause end within them, since a quote cut midway or ending
+    /// in a corrected word stops short of what the question is about, and an unclear word is
+    /// made out from the words after it. A mark at the quote's end stands for at least one word
+    /// more.
+    func sentenceEnd(after edge: Int, pastMark: Bool) -> Int {
+        guard let words, pastMark || !Self.endsSentence(words[edge].text) else { return edge }
         var index = edge
+        var clause = !pastMark && Self.closesClause(words[edge].text) ? edge : nil
         while index + 1 < words.count, words[index + 1].start - words[edge].end <= 5 {
             index += 1
-            if Self.closesClause(words[index].text) { break }
+            if Self.endsSentence(words[index].text) { return index }
+            if Self.closesClause(words[index].text) { clause = index }
         }
-        return index
+        return clause ?? index
     }
 
     /// An `[epäselvä]` that opens a quote stands for words before its first matched one, back
@@ -101,6 +105,10 @@ public struct TimedLine: Decodable, Sendable {
 
     static func closesClause(_ word: String) -> Bool {
         word.last.map(".,;:!?…".contains) ?? false
+    }
+
+    static func endsSentence(_ word: String) -> Bool {
+        word.last.map(".!?…".contains) ?? false
     }
 
     static func tokens(_ text: String) -> [[Character]] {

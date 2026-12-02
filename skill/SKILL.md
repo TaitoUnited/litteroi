@@ -131,13 +131,15 @@ plays and pauses, `Ctrl+L` plays the asked line, and a click on a timestamp insi
 plays it and keeps the cursor in that question's answer. The selected question lists these keys.
 
 A quoted line under a question plays from where its quoted part is said to where Whisper's
-punctuation ends the clause of its last quoted word, at most five seconds on, and half a second
-more, by the word times in `transcript.json`, so cut a long line to the part that matters and
-leave the rest to the page. An `[epäselvä]` that opens the quote plays from the start of its
-clause. The user asked for both: "18 does not cover enough time at the end for me to figure out
-what the word could be" on 1.12.2026, of a quote that ended `VPN-[epäselvä]`, then "the audio cut
-after omaan" and "again the audio cut after mahdollisia" on 2.12.2026, of quotes that stopped at
-their last word Whisper had heard alike. A transcript from before 10.11.2026 has no word times and its quoted lines
+punctuation ends the sentence of its last quoted word, at most five seconds on, else to the last
+clause end within them, and half a second more, by the word times in `transcript.json`, so cut a
+long line to the part that matters and leave the rest to the page. An `[epäselvä]` that opens the
+quote plays from the start of its clause. The user asked for both: "18 does not cover enough time
+at the end for me to figure out what the word could be" on 1.12.2026, of a quote that ended
+`VPN-[epäselvä]`, then "the audio cut after omaan" and "again the audio cut after mahdollisia" on
+2.12.2026, of quotes that stopped at their last word Whisper had heard alike, and "liian lyhyt
+pätkä taas lopusta" the same day, of `käytettävämmän [epäselvä]`, whose clip stopped at the
+comma after the unclear word, mid-sentence. A transcript from before 10.11.2026 has no word times and its quoted lines
 play from the line's start; this adds them, at about 20 minutes per hour of audio:
 
 ```bash
