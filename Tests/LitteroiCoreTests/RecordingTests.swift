@@ -277,7 +277,9 @@ private func sine(_ format: AVAudioFormat, seconds: Double, amplitude: Float = 0
     #expect(page.contains("Kuka &lt;muu&gt;?"))
     #expect(page.contains(##"<form id="answers" data-folder="~/Litteroi/2026-11-04-0845" data-name="">"##))
     #expect(page.contains(##"<textarea class="answer" data-q="15""##))
-    #expect(page.contains(##"<textarea class="answer" data-q="16""##))
+    #expect(page.contains(##"<textarea class="answer" data-q="16" data-key="\##(MeetingPage.answerKey("16. Kuka <muu>?"))""##))
+    #expect(MeetingPage.answerKey("16. Kuka <muu>?") == MeetingPage.answerKey("1. Kuka <muu>?"))
+    #expect(MeetingPage.answerKey("16. Kuka <muu>?") != MeetingPage.answerKey("16. Kuka muu?"))
     #expect(page.contains(##"<ol start="16"><li>"##))
     #expect(page.contains(##"id="make-prompt""##))
     #expect(page.contains(##"<div class="keys" id="keys" hidden><span class="type"><kbd>Enter</kbd> seuraava kysymys, tyhjä kenttä on kyllä, viimeisestä kopioi vastaukset</span><span class="type"><kbd>Shift+Enter</kbd> edellinen kysymys</span><span class="type"><kbd>Ctrl+P</kbd> toista tai pysäytä</span><span class="type"><kbd>Ctrl+L</kbd> kysytty kohta</span></div>"##))
@@ -316,17 +318,19 @@ private func sine(_ format: AVAudioFormat, seconds: Double, amplitude: Float = 0
     #expect(page.contains(##"<a class="t clip asked" href="#t-00-10-00" data-t="615" data-end="635.5">00:10:00</a> <b>Puhuja 1:</b>"##))
     #expect(page.contains(##"<a class="t clip" href="#t-00-09-00" data-t="540">00:09:00</a> <b>Akira:</b> Joo."##))
     #expect(line.clip(of: "Aivan muuta puhetta tässä")?.clip == nil)
-    #expect(line.clip(of: "Mitäs? Onko jotain akuuttia? ... vähän sekunniksi ...")?.clip == Clip(start: 600, end: 629.5))
+    #expect(line.clip(of: "Mitäs? Onko jotain akuuttia? ... vähän sekunniksi ...")?.clip == Clip(start: 600, end: 635.5))
 }
 
-@Test func playsTheWordsAnUnclearMarkAtAQuotesEdgeStandsFor() {
+@Test func playsAQuoteToTheEndOfItsClauseAndAnEdgeMarksWords() {
     let heard = ["Joo.", "koska", "tässä", "VPN", "-pälin", "purkissa,", "että", "sitä", "on", "haettu."]
     let line = TimedLine(start: 0, end: 10, words: heard.enumerated().map {
         TimedLine.Word(start: Double($0.offset), end: Double($0.offset) + 0.8, text: $0.element)
     })
     #expect(line.clip(of: "...koska tässä VPN-[epäselvä]")?.clip == Clip(start: 1, end: 5.8))
     #expect(line.clip(of: "...[epäselvä] että sitä on haettu.")?.clip == Clip(start: 1, end: 9.8))
-    #expect(line.clip(of: "koska tässä [?]")?.clip == Clip(start: 1, end: 2.8))
+    #expect(line.clip(of: "koska tässä [?]")?.clip == Clip(start: 1, end: 5.8))
+    #expect(line.clip(of: "Joo.")?.clip == Clip(start: 0, end: 0.8))
+    #expect(line.clip(of: "Joo. [epäselvä]")?.clip == Clip(start: 0, end: 5.8))
 }
 
 @Test func ordersScreenVideosByTheSecondTheyStartAt() throws {
@@ -394,6 +398,23 @@ private func record(_ writer: ScreenWriter, seconds: Int) throws {
     await writer.finish(at: CMTime(seconds: 1040, preferredTimescale: 600))
     let whole = try await AVURLAsset(url: url).load(.duration).seconds
     #expect(abs(whole - 40) < 1)
+}
+
+@Test func startsAScreenVideoAtTheSecondItIsNamedFor() async throws {
+    let url = try temporaryFolder().appending(path: "screen-1-0.mov")
+    let writer = try ScreenWriter(url: url, width: 640, height: 360, origin: CMTime(seconds: 997, preferredTimescale: 600))
+    try record(writer, seconds: 10)
+    await writer.finish(at: CMTime(seconds: 1010, preferredTimescale: 600))
+    let asset = AVURLAsset(url: url)
+    #expect(abs(try await asset.load(.duration).seconds - 13) < 0.5)
+    let track = try #require(try await asset.loadTracks(withMediaType: .video).first)
+    let reader = try AVAssetReader(asset: asset)
+    let output = AVAssetReaderTrackOutput(track: track, outputSettings: nil)
+    reader.add(output)
+    reader.startReading()
+    // Samples come in decode order.
+    let times = Set((0..<8).compactMap { _ in output.copyNextSampleBuffer()?.presentationTimeStamp.seconds }).sorted()
+    #expect(times.count >= 2 && abs(times[0]) < 0.1 && abs(times[1] - 3) < 0.1)
 }
 
 @Test func carriesOnPastAScreenVideoThatDoesNotOpen() async throws {

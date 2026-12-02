@@ -143,7 +143,7 @@ public struct MeetingPage {
         let fields = questions.map { question in
             """
             <div class="question">\(blocks(question.lines.joined(separator: "\n"), clip: { clip($0, asking: question.lines[0]) }))
-            <textarea class="answer" data-q="\(question.number)" rows="2" placeholder="\(answerHint)"></textarea></div>
+            <textarea class="answer" data-q="\(question.number)" data-key="\(answerKey(question.lines[0]))" rows="2" placeholder="\(answerHint)"></textarea></div>
             """
         }
         return """
@@ -155,6 +155,13 @@ public struct MeetingPage {
         <textarea id="prompt" rows="8" readonly hidden></textarea>
         </form>
         """
+    }
+
+    /// The page keeps an answer under its question's words, not its number, so a new round of
+    /// questions starts with empty fields and a question that moved keeps its answer.
+    static func answerKey(_ question: String) -> String {
+        let words = question.replacing(#/^\d+\. /#, with: "")
+        return String(words.utf8.reduce(UInt64(0xcbf29ce484222325)) { ($0 ^ UInt64($1)) &* 0x100000001b3 }, radix: 36)
     }
 
     static let answerHint = "Enter tyhjään kenttään on kyllä. Muuten nimi, sama kuin toinen puhuja, kahden sekoitus, epäselvä, en tiedä tai muu vastaus"
@@ -351,7 +358,7 @@ public struct MeetingPage {
     const answers = document.getElementById("answers");
     if (answers) {
       const fields = [...answers.querySelectorAll("textarea:not(#prompt)")];
-      const id = field => field.dataset.q || field.id;
+      const id = field => field.dataset.key || field.id;
       const key = "litteroi " + answers.dataset.folder;
       for (const field of fields) field.dataset.hint = field.placeholder;
       try {

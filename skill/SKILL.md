@@ -119,7 +119,9 @@ Each numbered question in `kysymykset.md` gets a field on the page for its answe
 the same person as another label, a mix of two voices or don't know; a term for the glossary or a
 note, such as part of a line being someone else's, goes into the answer it belongs to. Its
 button copies the answers as a prompt that starts `litteroi, vastaukset palaveriin <folder>` and
-gives each answer by its question number, and the page keeps what the user typed until then.
+gives each answer by its question number. The page keeps what the user typed under each
+question's words, so a new round of questions starts with empty fields: on 2.12.2026 it had kept
+the speaker answers of the round before under the same numbers.
 The page opens with the cursor in the first unanswered question's field.
 The cursor stays in an answer. `Enter` moves it on to the next question's field and pauses the
 meeting, and from the last answer it copies the answers. In an empty answer `Enter` takes the
@@ -128,12 +130,14 @@ answer as `kyllä`. `Shift+Enter` moves the cursor back to the previous question
 plays and pauses, `Ctrl+L` plays the asked line, and a click on a timestamp inside a question
 plays it and keeps the cursor in that question's answer. The selected question lists these keys.
 
-A quoted line under a question plays from where its quoted part is said to half a second after it
-ends, by the word times in `transcript.json`, so cut a long line to the part that matters and leave
-the rest to the page. An `[epäselvä]` at either end of the quote plays on to where Whisper ended
-the clause, at most five seconds on, so the user hears the words it stands for: "18 does not cover
-enough time at the end for me to figure out what the word could be", the user said on 1.12.2026
-of a quote that ended `VPN-[epäselvä]` and stopped before Whisper's `-pälin purkissa`. A transcript from before 10.11.2026 has no word times and its quoted lines
+A quoted line under a question plays from where its quoted part is said to where Whisper's
+punctuation ends the clause of its last quoted word, at most five seconds on, and half a second
+more, by the word times in `transcript.json`, so cut a long line to the part that matters and
+leave the rest to the page. An `[epäselvä]` that opens the quote plays from the start of its
+clause. The user asked for both: "18 does not cover enough time at the end for me to figure out
+what the word could be" on 1.12.2026, of a quote that ended `VPN-[epäselvä]`, then "the audio cut
+after omaan" and "again the audio cut after mahdollisia" on 2.12.2026, of quotes that stopped at
+their last word Whisper had heard alike. A transcript from before 10.11.2026 has no word times and its quoted lines
 play from the line's start; this adds them, at about 20 minutes per hour of audio:
 
 ```bash
@@ -281,7 +285,12 @@ please look at the screen theyre clearly the only one speaking and opening their
 look at the screen in the future its clearly mitja" and "mikael is in the call as you can see
 please look at the recording always", the user said on 1.12.2026, after a Teams question guessed
 Tero Kotti, who was not in the call, and asked whether Mikael Kemppainen had been there. A frame
-of another window says nothing about the call: take another moment. A word the shared screen
+of another window says nothing about the call: take another moment. A screen video recorded
+before the build of 2.12.2026 runs about three seconds ahead of the audio, since the app named it
+from when screen recording was asked for and its first frame came later: on 30.11.2026 mouths
+moved 2.5 to 3.3 s before the mic and the call tracks had their words. For such a recording look
+at the frames three seconds before a line's time, or rename `screen-<n>-<s>.mov` and its `.mp4`
+three seconds on, as was done for 30.11.2026. A word the shared screen
 shows, such as ON-numero on a Planner task, settles what Whisper misheard. These frames go to
 Anthropic like those of the PDF.
 
@@ -347,7 +356,10 @@ or how many lines were left out, goes in the reply.
 The marks get questions in every meeting, after the speakers: "lets go over ? and epäselvä as
 well", the user asked on 1.12.2026, then "yes every meeting". A line gets one when its `[?]` or
 `[epäselvä]` changes what was said, such as a decision, a date, a name, a number or who does what.
-The question names the speaker in bold, puts the reading it recommends so that yes keeps it, and
+Each question asks about one mark, and its quote is cut with `...` so that it shows no other mark:
+"its very hard to tell you which question im answering to", the user said on 2.12.2026, after
+answering "remove the ? from the second one" to questions that held two or three marks. The
+question names the speaker in bold, puts the reading it recommends so that yes keeps it, and
 gives Whisper's words from `transcript.md`, as `**Ville Suvilaakso** 00:48:51: jätetäänkö "tässä
 VPN-[epäselvä]" epäselväksi? Whisper kuuli "tässä VPN-pälin purkissa"`, or a better guess in the
 mark's place when the lines around it give one. A mark on a small word that any reading leaves
@@ -391,8 +403,16 @@ words, so nothing is lost.
 - Put `[?]` after the words of a fix that is a guess. A fix that the lines around it, the
   glossary, the screen or a source settle is no guess and gets none, such as Whisper's `Orangin`
   for OrangIT or `ideet` for ID:t: "why is there question mark in OrangIT:llä?", the user asked on
-  1.12.2026 about such a fix. Where no reading makes sense, write `[epäselvä]`, or `[unclear]` in
-  English, in place of the passage, never Whisper's nonsense.
+  1.12.2026 about such a fix. A word Whisper heard that fits its sentence is no fix and gets no
+  `[?]`, and no question offers another word for it because the topic suggests one: "what. it was
+  clearly laitteet", the user said on 2.12.2026 of a question that doubted Whisper's `laitteet` in
+  favour of `sisällöt`.
+- Before a passage gets `[epäselvä]`, read Whisper's word by its sounds as a Finnish word,
+  inflection or idiom one or two letters off, and look a candidate up in the Finnish Wiktionary,
+  `https://fi.wiktionary.org/w/index.php?title=<word>&action=raw`: Whisper's `kindhalla` was
+  `kintaalla`, "lähellä, äärellä", which the user had to supply on 2.12.2026. Where no reading
+  makes sense, write `[epäselvä]`, or `[unclear]` in English, in place of the passage, never
+  Whisper's nonsense.
 
 ## muistio.md
 

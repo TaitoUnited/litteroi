@@ -69,23 +69,38 @@ public struct TimedLine: Decodable, Sendable {
             from += match.last + 1
         }
         guard var first, var last else { return nil }
-        if quote.prefixMatch(of: #/[\s.…]*\[(?:epäselvä|unclear)\]/#) != nil { first = reach(from: first, by: -1) }
-        if quote.contains(#/\[(?:epäselvä|unclear)\][\s.,;:!?…]*$/#) { last = reach(from: last, by: 1) }
+        if quote.prefixMatch(of: #/[\s.…]*\[(?:epäselvä|unclear)\]/#) != nil { first = clauseStart(before: first) }
+        last = clauseEnd(after: last, pastMark: quote.contains(#/\][\s.,;:!?…]*$/#))
         return (Clip(start: words[first].start, end: words[last].end), score)
     }
 
-    /// An `[epäselvä]` at an edge of a quote stands for words past its matched ones, which the
-    /// listener has to hear: at least one word, on to where Whisper's punctuation ends the
-    /// clause, within five seconds of the matched edge.
-    func reach(from edge: Int, by step: Int) -> Int {
-        guard let words else { return edge }
+    /// A clip ends where Whisper's punctuation ends the clause of its last quoted word, within
+    /// five seconds, since a quote cut midway or ending in a corrected word stops short of what
+    /// the question is about. A mark at the quote's end stands for at least one word more.
+    func clauseEnd(after edge: Int, pastMark: Bool) -> Int {
+        guard let words, pastMark || !Self.closesClause(words[edge].text) else { return edge }
         var index = edge
-        while words.indices.contains(index + step), abs(words[index + step].start - words[edge].start) <= 5 {
-            index += step
-            let closing = step > 0 ? words[index].text : words.indices.contains(index - 1) ? words[index - 1].text : ""
-            if closing.last.map(".,;:!?…".contains) ?? false { break }
+        while index + 1 < words.count, words[index + 1].start - words[edge].end <= 5 {
+            index += 1
+            if Self.closesClause(words[index].text) { break }
         }
         return index
+    }
+
+    /// An `[epäselvä]` that opens a quote stands for words before its first matched one, back
+    /// to the start of Whisper's clause, within five seconds.
+    func clauseStart(before edge: Int) -> Int {
+        guard let words else { return edge }
+        var index = edge
+        while index > 0, words[edge].start - words[index - 1].start <= 5 {
+            index -= 1
+            if index == 0 || Self.closesClause(words[index - 1].text) { break }
+        }
+        return index
+    }
+
+    static func closesClause(_ word: String) -> Bool {
+        word.last.map(".,;:!?…".contains) ?? false
     }
 
     static func tokens(_ text: String) -> [[Character]] {

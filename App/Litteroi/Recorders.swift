@@ -237,14 +237,16 @@ final class ScreenRecorder {
     private var displays: [DisplayRecorder] = []
     private var stopped = false
 
-    func start(in folder: MeetingFolder, at second: Int) async throws {
+    /// `meetingStart` is the host time of the meeting's first second.
+    func start(in folder: MeetingFolder, at second: Int, meetingStart: CMTime) async throws {
         let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
         for (index, display) in content.displays.enumerated() where !stopped {
             var start = second
             while FileManager.default.fileExists(atPath: folder.screen(index + 1, from: start).path) {
                 start += 1
             }
-            let recorder = try DisplayRecorder(display: display, url: folder.screen(index + 1, from: start))
+            let recorder = try DisplayRecorder(display: display, url: folder.screen(index + 1, from: start),
+                                               origin: meetingStart + CMTime(seconds: Double(start), preferredTimescale: 600))
             try await recorder.start()
             displays.append(recorder)
         }
@@ -268,7 +270,7 @@ private final class DisplayRecorder: NSObject, SCStreamOutput {
     private let repeater: DispatchSourceTimer
     private var stopped = false
 
-    init(display: SCDisplay, url: URL) throws {
+    init(display: SCDisplay, url: URL, origin: CMTime) throws {
         let configuration = SCStreamConfiguration()
         let width = min(display.width, 1920)
         configuration.width = width / 2 * 2
@@ -277,7 +279,7 @@ private final class DisplayRecorder: NSObject, SCStreamOutput {
         configuration.pixelFormat = kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange
         configuration.showsCursor = true
         stream = SCStream(filter: SCContentFilter(display: display, excludingWindows: []), configuration: configuration, delegate: nil)
-        writer = try ScreenWriter(url: url, width: configuration.width, height: configuration.height)
+        writer = try ScreenWriter(url: url, width: configuration.width, height: configuration.height, origin: origin)
         repeater = DispatchSource.makeTimerSource(queue: queue)
         super.init()
         try stream.addStreamOutput(self, type: .screen, sampleHandlerQueue: queue)

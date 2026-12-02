@@ -214,10 +214,16 @@
   the user picked over playing on. A line carries the time its utterance starts, and an utterance
   ran for minutes, so the quoted words came long after a click. Whisper already timed each word, so
   `transcript.json` keeps them per utterance, and the page matches each quoted part, in the
-  corrected transcript's words, to the stretch of Whisper's words most like it. An `[epäselvä]` at
-  an edge of the quote stands for words past the matched ones, so the clip runs on to where
-  Whisper's punctuation ends the clause, within five seconds, which the user asked for when a
-  clip stopped before the unclear words. `litteroi-cli
+  corrected transcript's words, to the stretch of Whisper's words most like it. The clip runs on to
+  where Whisper's punctuation ends the clause of its last matched word, within five seconds, and
+  an `[epäselvä]` that opens the quote reaches back to its clause's start, since a quote whose last
+  words were corrected or cut midway stopped before what its question was about, three times in
+  two rounds. The page keeps each answer under a hash of its question's words, since a new round
+  numbered from 1 again had shown the last round's answers.
+- A screen video starts at the meeting second its file is named for, with a black frame until
+  ScreenCaptureKit's first frame comes, about three seconds later. Its movie used to start at that
+  first frame, which put every frame about three seconds early against the audio. The black frame
+  is written rather than left as an empty edit, since a browser may skip an empty edit. `litteroi-cli
   words` adds the times to an older transcript by transcribing it again, keeping its text. The page opens with the cursor in the first unanswered question's field, as the user
   asked, so the first answer needs no key; an address that names a transcript line opens on that
   line instead, with no field in focus.

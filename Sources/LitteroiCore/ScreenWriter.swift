@@ -14,9 +14,15 @@ public final class ScreenWriter {
     private let adaptor: AVAssetWriterInputPixelBufferAdaptor
     private var started = false
     private var last: (image: CVPixelBuffer, time: CMTime)?
+    private let origin: CMTime?
 
-    public init(url: URL, width: Int, height: Int) throws {
+    /// `origin` is the host time of the meeting second the movie is named for. Its first frame
+    /// comes seconds after that, once ScreenCaptureKit has started, so the movie starts at
+    /// `origin` with a black frame, which a browser plays where it may skip an empty edit, and
+    /// each frame plays at the second it was shown.
+    public init(url: URL, width: Int, height: Int, origin: CMTime? = nil) throws {
         self.url = url
+        self.origin = origin
         writer = try AVAssetWriter(outputURL: url, fileType: .mov)
         writer.movieFragmentInterval = CMTime(seconds: Self.fragmentInterval, preferredTimescale: 600)
         input = AVAssetWriterInput(mediaType: .video, outputSettings: [
@@ -38,12 +44,36 @@ public final class ScreenWriter {
         }
         if !started {
             guard writer.startWriting() else { return }
-            writer.startSession(atSourceTime: time)
+            let start = origin.map { CMTimeMinimum($0, time) } ?? time
+            writer.startSession(atSourceTime: start)
             started = true
+            if start < time, let black = Self.black(like: image) {
+                adaptor.append(black, withPresentationTime: start)
+            }
         }
         if input.isReadyForMoreMediaData, adaptor.append(image, withPresentationTime: time) {
             last = (image, time)
         }
+    }
+
+    static func black(like image: CVPixelBuffer) -> CVPixelBuffer? {
+        var buffer: CVPixelBuffer?
+        let format = CVPixelBufferGetPixelFormatType(image)
+        CVPixelBufferCreate(nil, CVPixelBufferGetWidth(image), CVPixelBufferGetHeight(image), format,
+                            [kCVPixelBufferIOSurfacePropertiesKey: [:]] as CFDictionary, &buffer)
+        guard let buffer else { return nil }
+        CVPixelBufferLockBaseAddress(buffer, [])
+        defer { CVPixelBufferUnlockBaseAddress(buffer, []) }
+        guard CVPixelBufferIsPlanar(buffer) else {
+            memset(CVPixelBufferGetBaseAddress(buffer), 0, CVPixelBufferGetDataSize(buffer))
+            return buffer
+        }
+        for plane in 0..<CVPixelBufferGetPlaneCount(buffer) {
+            let luma: Int32 = format == kCVPixelFormatType_420YpCbCr8BiPlanarFullRange ? 0 : 16
+            memset(CVPixelBufferGetBaseAddressOfPlane(buffer, plane), plane == 0 ? luma : 128,
+                   CVPixelBufferGetBytesPerRowOfPlane(buffer, plane) * CVPixelBufferGetHeightOfPlane(buffer, plane))
+        }
+        return buffer
     }
 
     /// Writes the last frame again once it is `repeatInterval` old.

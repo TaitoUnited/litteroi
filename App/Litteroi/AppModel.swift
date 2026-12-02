@@ -33,6 +33,7 @@ final class AppModel: ObservableObject {
     private var screens: ScreenRecorder?
     private var screenSwitch: Task<Void, Never>?
     private var startedAt = Date()
+    private var startedHostTime = CMTime.zero
     private var ticker: Timer?
     private var wantsRecording = false
     private var micModes: [AVCaptureDevice.MicrophoneMode] = []
@@ -69,6 +70,7 @@ final class AppModel: ObservableObject {
 
         isRecording = true
         startedAt = .now
+        startedHostTime = CMClockGetTime(CMClockGetHostTimeClock())
         elapsed = 0
         ticker = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.tick() }
@@ -97,7 +99,8 @@ final class AppModel: ObservableObject {
         let screens = ScreenRecorder()
         self.screens = screens
         do {
-            try await screens.start(in: folder, at: Int(Date.now.timeIntervalSince(startedAt).rounded()))
+            try await screens.start(in: folder, at: Int(Date.now.timeIntervalSince(startedAt).rounded()),
+                                    meetingStart: startedHostTime)
             recordsScreens = true
         } catch {
             screenError = String(localized: "Näyttöjä ei nauhoiteta: \(error.localizedDescription)")
