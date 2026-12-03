@@ -120,8 +120,13 @@ the same person as another label, a mix of two voices or don't know; a term for 
 note, such as part of a line being someone else's, goes into the answer it belongs to. Its
 button copies the answers as a prompt that starts `litteroi, vastaukset palaveriin <folder>` and
 gives each answer by its question number. The page keeps what the user typed under each
-question's words, so a new round of questions starts with empty fields: on 2.12.2026 it had kept
-the speaker answers of the round before under the same numbers.
+question's own line, so a new round of questions starts with empty fields: on 2.12.2026 it had
+kept the speaker answers of the round before under the same numbers. An answer that is feedback on
+a question rather than an answer to it, such as a clip or quote too short, does not stay in its
+field: fix the question and rewrite its own line, such as with what Whisper heard over the longer
+quote, so the page opens that field empty. The user, 3.12.2026: "jos annan palautetta älä jätä
+sitä tuonne fillattuna", after a reply asked them to type over "liian lyhyt pätkä taas lopusta"
+in question 1.
 The page opens with the cursor in the first unanswered question's field.
 The cursor stays in an answer. `Enter` moves it on to the next question's field and pauses the
 meeting, and from the last answer it copies the answers. In an empty answer `Enter` takes the
@@ -130,17 +135,23 @@ answer as `kyllä`. `Shift+Enter` moves the cursor back to the previous question
 plays and pauses, `Ctrl+L` plays the asked line, and a click on a timestamp inside a question
 plays it and keeps the cursor in that question's answer. The selected question lists these keys.
 
-A quoted line under a question plays from where its quoted part is said to where Whisper's
-punctuation ends the sentence of its last quoted word, at most five seconds on, else to the last
-clause end within them, and half a second more, by the word times in `transcript.json`, so cut a
-long line to the part that matters and leave the rest to the page. An `[epäselvä]` that opens the
-quote plays from the start of its clause. The user asked for both: "18 does not cover enough time
-at the end for me to figure out what the word could be" on 1.12.2026, of a quote that ended
+A quoted line under a question plays from where its quoted part is said, by the word times in
+`transcript.json`, and the user reads along, so the quote shows every word its clip plays. A
+quote that ends in punctuation plays to its own last word, so run each quote past its mark to the
+end of the sentence, or to a clause end when the sentence would play over about ten seconds, and
+end it with that punctuation. A quote cut midway or ending in `[epäselvä]` plays on to where
+Whisper's punctuation ends the sentence, at most five seconds on, else to the last clause end
+within them, words the quote does not show. Quoted last words that Whisper heard otherwise play as
+many words more, every clip plays half a second more, and an `[epäselvä]` that opens the quote
+plays from the start of its clause. The user asked for these: "18 does not cover enough time at
+the end for me to figure out what the word could be" on 1.12.2026, of a quote that ended
 `VPN-[epäselvä]`, then "the audio cut after omaan" and "again the audio cut after mahdollisia" on
-2.12.2026, of quotes that stopped at their last word Whisper had heard alike, and "liian lyhyt
-pätkä taas lopusta" the same day, of `käytettävämmän [epäselvä]`, whose clip stopped at the
-comma after the unclear word, mid-sentence. A transcript from before 10.11.2026 has no word times and its quoted lines
-play from the line's start; this adds them, at about 20 minutes per hour of audio:
+2.12.2026, of quotes that stopped at their last word Whisper had heard alike, "liian lyhyt pätkä
+taas lopusta" the same day, of `käytettävämmän [epäselvä]`, whose clip stopped at the comma after
+the unclear word, and "liian lyhyt pätkä 1. kohtaan tekstin puolesta" on 3.12.2026, once that clip
+played the rest of the sentence and its quote did not show it. A transcript from before 10.11.2026
+has no word times and its quoted lines play from the line's start; this adds them, at about 20
+minutes per hour of audio:
 
 ```bash
 ~/Applications/Litteroi.app/Contents/MacOS/litteroi-cli words ~/Litteroi/<meeting>
@@ -348,9 +359,10 @@ question's own line is the label, the guess and what it rests on, in at most 250
 question mark follows the guessed name, as `**Puhuja 4**: Ville Suvilaakso? Meks Ulkomainonta Oy:n
 Ville...`, so it does not read as a doubt about the organisation: "why is the meks in question
 marks?", the user asked on 1.12.2026 about `Ville Suvilaakso (Meks Ulkomainonta Oy)?`. Under
-it stand at most three quoted lines, each cut to under 100 characters, and at most six other
-times. What a yes does to single lines, such as which lines of a mixed label get which name, stays
-out of the question: step 5 works that out by the rules of `korjattu.md`, and the minutes say it.
+it stand at most three quoted lines, each under 170 characters, two lines of the page's column,
+and at most six other times. What a yes does to single lines, such as which lines of a mixed
+label get which name, stays out of the question: step 5 works that out by the rules of
+`korjattu.md`, and the minutes say it.
 A point that needs more room is split into several questions. `kysymykset.md` has no text above
 its first question: what the user should know about the recording, such as a broken screen video
 or how many lines were left out, goes in the reply.
@@ -358,7 +370,8 @@ or how many lines were left out, goes in the reply.
 The marks get questions in every meeting, after the speakers: "lets go over ? and epäselvä as
 well", the user asked on 1.12.2026, then "yes every meeting". A line gets one when its `[?]` or
 `[epäselvä]` changes what was said, such as a decision, a date, a name, a number or who does what.
-Each question asks about one mark, and its quote is cut with `...` so that it shows no other mark:
+Each question asks about one mark, and its quote shows no other mark: it is cut with `...` before
+one, and the words it runs on to past its own mark leave out another question's mark:
 "its very hard to tell you which question im answering to", the user said on 2.12.2026, after
 answering "remove the ? from the second one" to questions that held two or three marks. The
 question names the speaker in bold, puts the reading it recommends so that yes keeps it, and

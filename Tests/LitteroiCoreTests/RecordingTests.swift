@@ -338,6 +338,14 @@ private func sine(_ format: AVAudioFormat, seconds: Double, amplitude: Float = 0
     })
     #expect(clara.clip(of: "...pikkusen käytettävämmän [epäselvä]")?.clip == Clip(start: 0.5, end: 4.4))
     #expect(clara.clip(of: "...pikkusen käytettävämmän kirjasinettomia, mitä")?.clip == Clip(start: 0.5, end: 4.4))
+    #expect(clara.clip(of: "...siihen voisi vähän muokata [?].")?.clip == Clip(start: 2.5, end: 4.4))
+
+    let ville = TimedLine(start: 0, end: 10, words: ["Eli", "siinä", "ei", "ole", "kellonajankarajoituksia.", "Nyt", "päivän", "määrän", "rajoitusta,", "mutta"].enumerated().map {
+        TimedLine.Word(start: Double($0.offset), end: Double($0.offset) + 0.8, text: $0.element)
+    })
+    #expect(ville.clip(of: "Eli siinä ei ole kellonaikarajoituksia, on päivämäärärajoitus [?]")?.clip == Clip(start: 0, end: 8.8))
+    #expect(ville.clip(of: "Eli siinä ei ole kellonaikarajoituksia, on päivämäärärajoitus [?],")?.clip == Clip(start: 0, end: 8.8))
+    #expect(clara.clip(of: "...pikkusen käytettävämmän [epäselvä], mitä siihen,")?.clip == Clip(start: 0.5, end: 2.9))
 }
 
 @Test func ordersScreenVideosByTheSecondTheyStartAt() throws {

@@ -61,31 +61,41 @@ public struct TimedLine: Decodable, Sendable {
         var first: Int?
         var last: Int?
         var score = 0
+        var rest = 0
         for part in parts {
+            rest = part.count
             guard let match = Self.fit(part, into: heard[from...].map(\.token)) else { continue }
             first = first ?? heard[from + match.first].word
             last = heard[from + match.last].word
             score += match.score
+            rest = match.rest
             from += match.last + 1
         }
         guard var first, var last else { return nil }
         if quote.prefixMatch(of: #/[\s.…]*\[(?:epäselvä|unclear)\]/#) != nil { first = clauseStart(before: first) }
-        last = sentenceEnd(after: last, pastMark: quote.contains(#/\][\s.,;:!?…]*$/#))
+        let unclearEnd = quote.contains(#/\[(?:epäselvä|unclear)\][\s.,;:!?…]*$/#)
+        if !unclearEnd, quote.contains(#/[^.][.,;:!?]\s*$/#) {
+            last = rest == 0 ? last : end(after: last, atLeast: rest, at: Self.closesClause)
+        } else {
+            last = end(after: last, atLeast: max(rest, unclearEnd ? 1 : 0), at: Self.endsSentence)
+        }
         return (Clip(start: words[first].start, end: words[last].end), score)
     }
 
-    /// A clip ends where Whisper's punctuation ends the sentence of its last quoted word, within
-    /// five seconds, else at the last clause end within them, since a quote cut midway or ending
-    /// in a corrected word stops short of what the question is about, and an unclear word is
-    /// made out from the words after it. A mark at the quote's end stands for at least one word
-    /// more.
-    func sentenceEnd(after edge: Int, pastMark: Bool) -> Int {
-        guard let words, pastMark || !Self.endsSentence(words[edge].text) else { return edge }
+    /// A quote that ends in punctuation plays to its own last word. One cut midway or ending in
+    /// `[epäselvä]` stops short of what the question is about, and an unclear word is made out
+    /// from the words after it, so its clip plays on to where Whisper's punctuation ends the
+    /// sentence, within five seconds, else to the last clause end within them. A quote whose last
+    /// words Whisper heard otherwise plays at least as many words more, and one ending in
+    /// `[epäselvä]` at least one.
+    func end(after edge: Int, atLeast: Int, at closes: (String) -> Bool) -> Int {
+        guard let words, atLeast > 0 || !closes(words[edge].text) else { return edge }
         var index = edge
-        var clause = !pastMark && Self.closesClause(words[edge].text) ? edge : nil
+        var clause = atLeast == 0 && Self.closesClause(words[edge].text) ? edge : nil
         while index + 1 < words.count, words[index + 1].start - words[edge].end <= 5 {
             index += 1
-            if Self.endsSentence(words[index].text) { return index }
+            guard index - edge >= atLeast else { continue }
+            if closes(words[index].text) { return index }
             if Self.closesClause(words[index].text) { clause = index }
         }
         return clause ?? index
@@ -116,8 +126,9 @@ public struct TimedLine: Decodable, Sendable {
     }
 
     /// The stretch of `heard` that reads most like `part`, all of `part` against any run of
-    /// `heard`: the indices of its first and last token. Nil when under half of `part` is there.
-    static func fit(_ part: [[Character]], into heard: [[Character]]) -> (first: Int, last: Int, score: Int)? {
+    /// `heard`: the indices of its first and last token, and how many tokens of `part` follow the
+    /// last. Nil when under half of `part` is there.
+    static func fit(_ part: [[Character]], into heard: [[Character]]) -> (first: Int, last: Int, rest: Int, score: Int)? {
         guard !part.isEmpty, !heard.isEmpty else { return nil }
         // score[i][j]: the first i tokens of the part, ending at token j of the heard ones.
         var score = [[Int]](repeating: [Int](repeating: 0, count: heard.count + 1), count: part.count + 1)
@@ -136,9 +147,10 @@ public struct TimedLine: Decodable, Sendable {
         var i = part.count
         var first: Int?
         var last: Int?
+        var rest = 0
         while i > 0, j > 0 {
             if score[i][j] == score[i - 1][j - 1] + likeness(part[i - 1], heard[j - 1]) {
-                last = last ?? j - 1
+                if last == nil { last = j - 1; rest = part.count - i }
                 first = j - 1
                 i -= 1
                 j -= 1
@@ -149,7 +161,7 @@ public struct TimedLine: Decodable, Sendable {
             }
         }
         guard let first, let last else { return nil }
-        return (first, last, best)
+        return (first, last, rest, best)
     }
 
     /// 2 for the same token, 1 for one a letter or two off, as a corrected ending is, else -1.

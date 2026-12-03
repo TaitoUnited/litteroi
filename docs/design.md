@@ -214,12 +214,15 @@
   the user picked over playing on. A line carries the time its utterance starts, and an utterance
   ran for minutes, so the quoted words came long after a click. Whisper already timed each word, so
   `transcript.json` keeps them per utterance, and the page matches each quoted part, in the
-  corrected transcript's words, to the stretch of Whisper's words most like it. The clip runs on to
-  where Whisper's punctuation ends the sentence of its last matched word, within five seconds, else
-  to the last clause end within them, and an `[epäselvä]` that opens the quote reaches back to its
-  clause's start, since a quote whose last words were corrected or cut midway stopped before what
-  its question was about, three times in two rounds, and a clip that stopped at the comma after an
-  unclear word left out the words it is made out from. The page keeps each answer under a hash of its question's words, since a new round
+  corrected transcript's words, to the stretch of Whisper's words most like it. A quote that ends
+  in punctuation plays to its last word, so the text the user reads along shows all the clip
+  plays. One cut midway or ending in `[epäselvä]` runs on to where Whisper's punctuation ends the
+  sentence of its last matched word, within five seconds, else to the last clause end within them,
+  quoted last words Whisper heard otherwise add as many words, and an `[epäselvä]` that opens the
+  quote reaches back to its clause's start, since a quote whose last words were corrected or cut
+  midway stopped before what its question was about, three times in two rounds, and a clip that
+  stopped at the comma after an unclear word left out the words it is made out from. A clip that
+  played on past its quote's text was then too long to read along. The page keeps each answer under a hash of its question's words, since a new round
   numbered from 1 again had shown the last round's answers.
 - A screen video starts at the meeting second its file is named for, with a black frame until
   ScreenCaptureKit's first frame comes, about three seconds later. Its movie used to start at that
