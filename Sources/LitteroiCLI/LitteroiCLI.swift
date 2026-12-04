@@ -217,7 +217,7 @@ private func readScreenNames(_ meeting: MeetingFolder) async throws {
 
 struct Speakers: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
-        abstract: "Lukee näyttövideoista tällä Macilla, kenen ruudussa Meet näytti ääntä, tasomittarista ja mittarittomasta ruudusta kehyksestä, ja kirjoittaa tiedostoon puhujat-ruudulla.txt, kenen ruutu näytti ääntä kunkin puhujan ja rivin aikana. Litteroi tekee tämän itse."
+        abstract: "Lukee näyttövideoista tällä Macilla, kenen ruudussa Meet näytti ääntä, ruudun mittarista tai mittarittoman ruudun kehyksestä, ja kirjoittaa tiedostoon puhujat-ruudulla.txt, kenen ruutu näytti ääntä kunkin puhujan ja rivin aikana. Litteroi tekee tämän itse."
     )
 
     @Argument(help: "Palaverikansio.")
@@ -238,7 +238,7 @@ private func readScreenSpeakers(_ meeting: MeetingFolder, unreadable: (URL) -> V
     guard let sightings = try await ScreenSpeakers.read(meeting, unreadable: unreadable) else { return }
     try ScreenSpeakers.report(for: transcript, from: sightings).write(to: meeting.screenSpeakers, atomically: true, encoding: .utf8)
     func seconds(meter: Bool) -> Int { Int(sightings.filter { $0.meter == meter }.reduce(0) { $0 + $1.end - $1.start }) }
-    print("Tasomittari näytti ääntä \(seconds(meter: true)) s ja mittariton ruutu oli kehystetty \(seconds(meter: false)) s: \(meeting.screenSpeakers.path)")
+    print("Ruudun mittari näytti ääntä \(seconds(meter: true)) s ja mittariton ruutu oli kehystetty \(seconds(meter: false)) s: \(meeting.screenSpeakers.path)")
 }
 
 private func warnUnreadable(_ screen: URL, in meeting: MeetingFolder) {
