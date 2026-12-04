@@ -72,8 +72,9 @@ The tool is `~/Applications/Litteroi.app/Contents/MacOS/litteroi-cli`.
    `puhujat-ruudulla.txt` when it has them, and `~/Litteroi/sanasto.txt`, name the meeting as
    below and write `korjattu.md`, with the
    speaker labels the user has not named yet left as they are. Then write the questions about who
-   the speakers are, the meeting's name when it is still open, and each line whose `[?]` or
-   `[epäselvä]` changes what was said, as below, into the meeting's `kysymykset.md`, quoting the lines of `korjattu.md`, and write the meeting's page, where the
+   the speakers are, the meeting's name when it is still open, and each `[?]`, `[epäselvä]` and
+   `Epäselvä` speaker that hearing it again leaves, as below, into the meeting's `kysymykset.md`,
+   quoting the lines of `korjattu.md`, and write the meeting's page, where the
    user answers them. The reply gives each meeting's page address and its questions, one line
    each with the label and the guess, says to answer on the page and paste the prompt that its
    button, or `Enter` from the last answer, copies, and ends the turn there. The next-step box
@@ -379,9 +380,31 @@ A point that needs more room is split into several questions. `kysymykset.md` ha
 its first question: what the user should know about the recording, such as a broken screen video
 or how many lines were left out, goes in the reply.
 
-The marks get questions in every meeting, after the speakers: "lets go over ? and epäselvä as
-well", the user asked on 1.12.2026, then "yes every meeting". A line gets one when its `[?]` or
-`[epäselvä]` changes what was said, such as a decision, a date, a name, a number or who does what.
+Every mark gets a question in every meeting, after the speakers, whether or not it changes what
+was said, and so does each line with the speaker `Epäselvä`: "lets go over ? and epäselvä as
+well", the user asked on 1.12.2026, then "yes every meeting", and "no wait what theres again
+epäsevlä and question marks here" on 4.12.2026, of the finished 3.12. check-in, whose questions
+had left 14 marks unasked. A finished transcript holds a mark only where the user's answer kept
+it. Before the questions, hear the marked lines again. This script cuts each from `mic.caf` and,
+when it has sound, from `call.caf`, transcribes the clips in one run per track and writes each
+line's hearings into the meeting's `uudelleen.txt`:
+
+```bash
+python3 -I ~/.claude/skills/litteroi/relisten.py ~/Litteroi/<meeting>
+```
+
+It took 1 min 40 s for 9 lines of the check-in, so a meeting with dozens of marked lines waits
+for the user's go with the lid closed, as heavy Litteroi runs do. A reading two hearings share, or
+a hearing that fits its sentence where Whisper's first did not, settles its mark without a
+question, as `IT-osastolle` and `niiden purkkia` did in the check-in. A mic line that overlaps a
+call line in time and repeats its words is that call line heard in the room and stays out of
+`korjattu.md`. The question on a mark that stays gives the hearings that differ. Before the page
+is written, this lists each mark no question names the time of, and it must list none:
+
+```bash
+python3 -I ~/.claude/skills/litteroi/relisten.py --check ~/Litteroi/<meeting>
+```
+
 Each question asks about one mark, and its quote shows no other mark: it is cut with `...` before
 one, and the words it runs on to past its own mark leave out another question's mark:
 "its very hard to tell you which question im answering to", the user said on 2.12.2026, after
@@ -389,9 +412,7 @@ answering "remove the ? from the second one" to questions that held two or three
 question names the speaker in bold, puts the reading it recommends so that yes keeps it, and
 gives Whisper's words from `transcript.md`, as `**Ville Suvilaakso** 00:48:51: jätetäänkö "tässä
 VPN-[epäselvä]" epäselväksi? Whisper kuuli "tässä VPN-pälin purkissa"`, or a better guess in the
-mark's place when the lines around it give one. A mark on a small word that any reading leaves
-meaning the same, such as a greeting, a filler or a verb of saying, is not asked, and the reply
-says how many marks the transcript has and how many the questions cover. In step 5 a yes takes the
+mark's place when the lines around it or a hearing give one. In step 5 a yes takes the
 `[?]` off or keeps the `[epäselvä]`, words given replace the passage, and the minutes change where
 their meaning did.
 
