@@ -504,8 +504,8 @@
 - Nemotron 3.5 ASR was not run. Its model card gives it 18.3% to 21.2% of the words wrong on FLEURS
   Finnish, with chunks of 1.12 s down to 80 ms, against the 7.7% for large-v3.
 - FLEURS is read speech, so no meeting audio was compared. The clips, both transcripts, Chrome's
-  page, the scoring script and each clip's errors in `results.tsv` are in
-  `~/Downloads/litteroi-test-audio/results/compare-chrome/`.
+  page, the scoring script and each clip's errors in `results.tsv` were kept in
+  `~/Downloads/litteroi-test-audio/results/compare-chrome/`, which was gone by 2026-12-04.
 
 ## Distribution
 
