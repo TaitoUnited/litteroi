@@ -54,7 +54,8 @@ user who each speaker is, then writes the corrected transcript and the minutes.
   transcribes the `litteroimatta` ones, skipping the newest while the app is recording it. Both
   transcribe commands also read the names on the screen videos into `nimet-ruudulla.txt`, and
   `litteroi-cli names <meeting folder>` reads them again. They then read whose tile Google Meet
-  outlined as speaking while each speaker label's words were said into `puhujat-ruudulla.txt`, and
+  showed as speaking while each speaker label's words were said, by the tile's level meter or
+  with no meter by its outline, into `puhujat-ruudulla.txt`, and
   `litteroi-cli speakers <meeting folder>` reads that again for a transcribed meeting. A screen
   video that does not open, as one a crash cut off in its first seconds, is left out with a
   warning, by `page` too.
@@ -92,7 +93,7 @@ user who each speaker is, then writes the corrected transcript and the minutes.
 - Audio and screen videos never leave the Mac, and the app and `litteroi-cli` call no cloud API.
   Text reaches Claude only through the skill: a meeting's transcript, names included, the names
   `litteroi-cli` reads from the screen videos on the Mac, which of those names' tiles the call
-  outlined as speaking, and the glossary. No session opens the audio or the screen videos, and a
+  showed as speaking, and the glossary. No session opens the audio or the screen videos, and a
   new reading of them is worked out from numbers `litteroi-cli` prints, never from a frame.
 - Models, recordings and transcripts never go under `~/Documents`, which iCloud may sync.
   WhisperKit defaults to `~/Documents/huggingface`, so always pass `downloadBase`.

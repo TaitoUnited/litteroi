@@ -122,7 +122,7 @@
   checks too, so the skill asks the user about no name on the screen alone, as the user said on
   20.11.2026. No face recognition:
   a model that recognises faces across meetings would be biometric data like voice profiles.
-- From the same videos `litteroi-cli` reads whose tile Google Meet outlined as speaking, into
+- From the same videos `litteroi-cli` reads whose tile Google Meet showed as speaking, into
   `puhujat-ruudulla.txt`, since the user asked on 17.11.2026: "what you dont check from video
   when someone speaks so you could more easily map participants". Meet draws a thin line around
   the tile its sound comes from: #b4ccfb around a tile that shows a camera, and a light tint of
@@ -143,11 +143,52 @@
   and 2.5 s in each, so 1 s stays. The outline started a median of 1.8 s after a voice did over 48
   starts of the 24.11. call and 3.2 s over 11 of the 3.12. one, up to 6 s, and ended a median of
   2.3 s after it, while the level meter in a tile's corner moved with the voice. So no delay times a
-  short line said between two voices, and the skill looks at the frames after it.
+  short line said between two voices from the outline.
+- Since 4.12.2026 the tool times a tile by that level meter, since the user said on 3.12.2026, about
+  a question that named the outlined tile for a short line: "what. eikä kehystänyt. yhdistä
+  tarkemmin äänen ja visuaalin ajoitus". Meet draws a disc of #b0c5f2 in a tile's top right corner,
+  about half its width below the tile's top line: 26 or 27 px across on this screen and 16 to 20 px
+  in the small copy of the call inside a screen someone shares. Three marks of #102662 in it are
+  dots 4 px high while the tile is quiet and bars of 8 px or more while it sends sound, and the disc
+  goes away once the tile has been quiet for a while. The tool looks in every frame for a round area
+  of one light tint, 16 to 44 px across, with darker marks in its middle, and takes it as sound when
+  the marks are higher than a quarter of its width. The user's own tile has no meter, since Meet
+  shows the own microphone's level in the bar under the tiles.
+- A meter belongs to a tile the call has outlined, in that frame or an earlier one of the video,
+  whose top right corner it sits in, and the name is read in that tile's corner in the meter's own
+  frame. So a tile is read only once Meet has outlined it. Looking for the tile's edges around the
+  meter was tried first and dropped: in the 24.11. call it gave the meter of the small copy of the
+  call inside a shared screen the name of the tile beside it, and the meters then named the right
+  tile for 57 % of their seconds, against 99 % from outlined tiles. Only an outline with a name to
+  read counts as a tile, and not one that lies inside another of the same frame: in the 30.11. call
+  a light box in a camera picture took its tile's place, and in a line that the tile's outline
+  covered for 21 s its meter had a name for 3 s.
+- A tile with a meter counts while its bars show, taken as 0.25 s late: up to half a second passes
+  between two frames, and 0.25 s and 0.5 s scored within a point of each other. Its outline is left
+  out when its meter showed sound during the outline or in the 7 s before it. A tile with no meter,
+  as the user's own, counts by its outline, 1 s late as before. The bars show for about half of the
+  time a voice speaks, so a tile is shown for less of the speech than its outline was.
+- The change was measured on those four calls as the delay was checked on 4.12.2026: the tool ran
+  on copies whose transcript held one line per quarter second in which the voices of one tile
+  spoke, 2,489 s in all, with the build of 3.12.2026 and with this one. Seconds a tile was shown
+  for, on the speaker's tile and on another:
+
+  | Speech | Outline alone | With the meter |
+  |---|---|---|
+  | All 2,489 s | 855 s and 27 s, 97.0 % right | 623 s and 17 s, 97.3 % right |
+  | The 193 s within 3 s of a change of speaker | 107 s and 27 s, 79.9 % right | 70 s and 13 s, 83.9 % right |
+  | The 83 s in turns of under 4 s | 38 s and 20 s, 66.0 % right | 29 s and 5 s, 84.5 % right |
+
+  The line of 3.12.2026 at 00:00:44 that the user's words were about had the tile outlined after
+  it at 75 % before, and now has at 85 % the tile the video shows outlined until 00:00:47. Of the
+  17 s still on another tile, about 7 are on the user's own tile, whose outline lags as before,
+  and the rest on a tile whose meter showed sound while another voice spoke. The reading took 2 to
+  10 s for each call, against 1 to 7 s before.
 - For each speaker label, and for each line of the transcript, the file gives the seconds of its
-  words, the seconds of those with an outlined tile on screen and each name's share of them. The
-  Mac never plays the user's own microphone, so the user's tile is outlined while they talk over
-  a label of the call track, never as that label's voice, and is left out for those labels.
+  words, the seconds of those in which a tile showed sound, by its meter or with no meter by its
+  outline, and each name's share of them. The Mac never plays the user's own microphone, so the
+  user's tile is outlined while they talk over a label of the call track, never as that label's
+  voice, and is left out for those labels.
 - The reading was checked on 17.11.2026 against the names in `korjattu.md` of the 13 finished
   meetings that still had their screen videos. Seven were Meet calls. Of their lines with an
   outline, the top name was the line's speaker on 125 of 139, and on 73 of 76 with 5 s or more of
@@ -169,9 +210,11 @@
   call heard the whole room, so Meet outlined its owner's tile for every voice, 100 % of the
   outlined seconds of each label. The file is still written, since a tile of someone outside the
   room would name a voice the mic heard from the speakers.
-- No session opened a frame for this. The colours and positions came from numbers a throwaway
-  tool printed: runs of one colour, the boxes of name-shaped lines and the colours at given
-  points.
+- No session opened a frame for the outline. The colours and positions came from numbers a
+  throwaway tool printed: runs of one colour, the boxes of name-shaped lines and the colours at
+  given points. For the meter the session of 4.12.2026 opened four pictures cut from frames of the
+  30.11., 24.11. and 3.12. calls, which went to Anthropic, against the rule in `CLAUDE.md` that a
+  new reading is worked out from numbers alone. The rest came from numbers, as before.
 - Before writing, the skill asks the user who each speaker is, quoting the lines around a few of
   each speaker's lines with its own guess from how people address each other. A file of names
   written ahead of each meeting was too much work, and the user knows the voices. The user asked
@@ -451,8 +494,8 @@
   the user added.
 - The screen videos show what was shared and the participants' video, so they stay on the Mac
   like the audio: the skill reads only text, and no session opens them. The names read from them
-  go to Claude like the names in the transcript, with which of them had the outlined tile while
-  each line was said, and the other text on the screen does not. One exception, since
+  go to Claude like the names in the transcript, with which of them had the tile that showed sound
+  while each line was said, and the other text on the screen does not. One exception, since
   30.11.2026, is the frames that go into the PDF: "pdf should include private screenshots if some
   feature is talked about in the future and now", the user said. The skill picks moments where
   the meeting talks about a feature, `litteroi-cli shot` saves those frames into the meeting's

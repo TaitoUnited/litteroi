@@ -217,7 +217,7 @@ private func readScreenNames(_ meeting: MeetingFolder) async throws {
 
 struct Speakers: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
-        abstract: "Lukee näyttövideoista tällä Macilla, kenen ruudun Meet kehysti puhujaksi, ja kirjoittaa tiedostoon puhujat-ruudulla.txt, kenen ruutu oli kehystettynä kunkin puhujan ja rivin aikana. Litteroi tekee tämän itse."
+        abstract: "Lukee näyttövideoista tällä Macilla, kenen ruudussa Meet näytti ääntä, tasomittarista ja mittarittomasta ruudusta kehyksestä, ja kirjoittaa tiedostoon puhujat-ruudulla.txt, kenen ruutu näytti ääntä kunkin puhujan ja rivin aikana. Litteroi tekee tämän itse."
     )
 
     @Argument(help: "Palaverikansio.")
@@ -234,11 +234,11 @@ struct Speakers: AsyncParsableCommand {
 private func readScreenSpeakers(_ meeting: MeetingFolder, unreadable: (URL) -> Void = { _ in }) async throws {
     guard !meeting.screens.isEmpty else { return }
     let transcript = try Transcript.read(meeting.transcriptJSON)
-    FileHandle.standardError.write(Data("Luetaan näytöiltä, kenen ruutu oli kehystetty...\n".utf8))
+    FileHandle.standardError.write(Data("Luetaan näytöiltä, kenen ruudussa näkyi ääntä...\n".utf8))
     guard let sightings = try await ScreenSpeakers.read(meeting, unreadable: unreadable) else { return }
     try ScreenSpeakers.report(for: transcript, from: sightings).write(to: meeting.screenSpeakers, atomically: true, encoding: .utf8)
-    let seconds = Int(sightings.reduce(0) { $0 + $1.end - $1.start })
-    print("Kehystetty ruutu näkyi \(seconds) s: \(meeting.screenSpeakers.path)")
+    func seconds(meter: Bool) -> Int { Int(sightings.filter { $0.meter == meter }.reduce(0) { $0 + $1.end - $1.start }) }
+    print("Tasomittari näytti ääntä \(seconds(meter: true)) s ja mittariton ruutu oli kehystetty \(seconds(meter: false)) s: \(meeting.screenSpeakers.path)")
 }
 
 private func warnUnreadable(_ screen: URL, in meeting: MeetingFolder) {

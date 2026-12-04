@@ -7,7 +7,7 @@ description: Finish Litteroi meetings: transcribe, name the speakers, rewrite in
 
 Run bare, this finishes every meeting under `~/Litteroi` that is not finished yet. The audio and
 the screen videos never leave the Mac and no session opens them; the transcript, the names
-`litteroi-cli` reads from the screen videos on the Mac and whose tile the call outlined as speaking
+`litteroi-cli` reads from the screen videos on the Mac and whose tile the call showed as speaking
 go to Claude. The exceptions are the frames the session looks at to see who was in the call and
 who spoke, as "Asking who spoke" says, and those it picks for the PDF, as "The share in Slack"
 says.
@@ -42,9 +42,9 @@ The tool is `~/Applications/Litteroi.app/Contents/MacOS/litteroi-cli`.
 
 3. When any meeting is `litteroimatta`, transcribe them all, one after another. The app only
    records, so this is where Whisper runs, and where the names on the screen videos are read into
-   `nimet-ruudulla.txt` and whose tile was outlined as speaking into `puhujat-ruudulla.txt`; a
+   `nimet-ruudulla.txt` and whose tile showed sound into `puhujat-ruudulla.txt`; a
    meeting the app is still recording is left alone. A warning that a screen video does not open,
-   `näyttövideo ... ei aukea`, means a crash cut it off: its names and outlines are not read and
+   `näyttövideo ... ei aukea`, means a crash cut it off: its names and tiles are not read and
    the page shows no video for it, which the reply says.
    Whisper takes about 20 minutes per hour of audio on this Mac, so run it with the Bash tool's
    `run_in_background`, tell the user it is running, and go on with the next steps for the
@@ -310,54 +310,61 @@ three seconds on, as was done for 30.11.2026. A word the shared screen
 shows, such as ON-numero on a Planner task, settles what Whisper misheard. These frames go to
 Anthropic like those of the PDF.
 
-`puhujat-ruudulla.txt` says whose tile Google Meet outlined as speaking while each label's words
-were said, read from every frame of the screen videos. Its first lines hold one speaker label
-each, tab-separated: the label, the seconds of its words, the seconds of those with an outlined
-tile on screen, then each name on those tiles with its share of the outlined seconds, as in
-`Puhuja 2	178 s	99 s	Emma Hammer 97 %`. After an empty line come the transcript's lines with half
-a second or more of outline: timestamp, label, outlined seconds and names. A meeting with screen
-videos that was transcribed before 17.11.2026 gets the file in a few seconds with:
+`puhujat-ruudulla.txt` says whose tile in Google Meet showed sound while each label's words were
+said, read from every frame of the screen videos: by the level meter in the tile's top right
+corner, three dots that rise into bars, and by the tile's outline where it has no meter, as the
+user's own tile never has. Its first lines hold one speaker label each, tab-separated: the label,
+the seconds of its words, the seconds of those in which a tile showed sound, then each name on
+those tiles with its share of the shown seconds, as in `Puhuja 2	178 s	99 s	Emma Hammer 97 %`.
+After an empty line come the transcript's lines with half a second or more shown: timestamp,
+label, shown seconds and names. A meeting transcribed before the build of 4.12.2026 has the file
+from outlines alone, or before 17.11.2026 not at all, and gets it read again in a few seconds
+with:
 
 ```bash
 ~/Applications/Litteroi.app/Contents/MacOS/litteroi-cli speakers ~/Litteroi/<meeting>
 ```
 
-- A label with 10 s or more of outline and one name at 70 % or more gets that name as its guess,
-  and the question's own line says so with the share and the seconds, as in `Emma Hammer, jonka
-  ruutu oli kehystettynä 97 % ajasta (99 s / 178 s)`. In the seven Meet meetings finished by
-  17.11.2026 all 15 such labels had that name in the minutes.
+- A label with 10 s or more shown and one name at 70 % or more gets that name as its guess, and
+  the question's own line says so with the share and the seconds, as in `Emma Hammer, jonka
+  ruudussa näkyi ääntä 97 % ajasta (99 s / 178 s)`. In the seven Meet meetings finished by
+  17.11.2026 all 15 such labels had that name in the minutes, read from outlines alone.
 - Every label is still asked about, however sure its tile: the user chose that on 17.11.2026,
   since their own voice can come through the tile of a colleague in the same room, which only
   they can tell from the quoted lines.
 - With fewer seconds or a lower share the tile is a hint beside what the lines say, and the
   question names both. Of 9 such labels, 6 had the top name in the minutes.
-- A label with many outlined seconds split between two names likely mixes two people: ask that,
-  and take each line's speaker from its own row when the row has 5 s or more of outline and one
-  name at 80 % or more, which matched the minutes on 65 of 66 lines. A row with less matched on
-  60 of 73, so it decides nothing alone.
-- The outline shows whose microphone carried the sound, not whose voice. Two people in one room
+- A label with many shown seconds split between two names likely mixes two people: ask that,
+  and take each line's speaker from its own row when the row has 5 s or more shown and one
+  name at 80 % or more, which matched the minutes on 65 of 66 lines read from outlines alone. A
+  row with less matched on 60 of 73, so it decides nothing alone.
+- A tile shows whose microphone carried the sound, not whose voice. Two people in one room
   speak through one tile, or through none when both are muted. A short line said while someone
   else talks shows the tile of the one talking. The Mac never plays the user's own microphone, so
   the user's tile is left out for every label but their own.
-- Meet moves its outline up to 6 s after the voice starts, a median of 1.8 s over 48 voice starts in
-  the call of 24.11.2026 and 3.2 s over 11 on 3.12.2026, and drops it a median of 2.3 s after the
-  voice stops, while the level meter in a tile's top right corner, three dots that rise into bars,
-  moves with the voice. So a line of a few seconds said between other voices, or a part of one, can
-  fall wholly inside another tile's outline, and its row in the file decides nothing. A question
-  that names a tile for such a line rests on the frames `shot` saves at its words and at each second
-  up to three seconds after them, and says what the meter and the outline show at which second,
-  never that the call outlined a tile while the line was said. On 3.12.2026 a question said Meet
+- The tool times a tile by its level meter, which moves with the voice, and leaves out the outline
+  of a tile whose meter showed sound: Meet moves its outline up to 6 s after the voice starts, a
+  median of 1.8 s over 48 voice starts in the call of 24.11.2026 and 3.2 s over 11 on 3.12.2026,
+  and drops it a median of 2.3 s after the voice stops. The bars show for about half of the time a
+  voice speaks, so a label has fewer shown seconds than its speech. A tile with no meter still
+  counts by its outline, so the user's own tile lags as before, and a tile Meet has not outlined
+  once in the video is not read. On four calls, in turns of under 4 s the tile shown was the
+  speaker's for 84.5 % of the shown seconds, against 66 % from outlines alone, so the row of a line
+  of a few seconds said between other voices is a hint and decides nothing alone. A question that
+  names a tile for such a line rests on the frames `shot` saves at its words and at each second up
+  to three seconds after them, and says what the meter and the outline show at which second, never
+  that the call outlined a tile while the line was said. On 3.12.2026 a question said Meet
   outlined Clara's tile at 00:00:44, where the video showed Emma's outline until 00:00:47, and the
   user answered "what. eikä kehystänyt. yhdistä tarkemmin äänen ja visuaalin ajoitus".
-- In a room meeting, one whose `transcript.md` starts with a `Huonepalaveri:` line, the outline
+- In a room meeting, one whose `transcript.md` starts with a `Huonepalaveri:` line, a tile
   is no evidence for anyone in the room. On 23.11.2026 the one laptop in the call heard all three
   people, so every label had its owner's tile at 100 %. A question there gives no tile as a guess
   or as what a guess rests on; only a tile of someone who was not in the room counts, for a voice
   that came through the call.
-- The file knows only the time Meet's tiles were on the screen, which the outlined seconds show:
+- The file knows only the time Meet's tiles were on the screen, which the shown seconds show:
   while the user looked at another window there is nothing, and a tile whose name is hidden or cut
   short is left out. Teams, Signal and other call apps are not read, so for those, and for a label
-  with no outlined seconds, the frames the session looks at carry the guess.
+  with no shown seconds, the frames the session looks at carry the guess.
 
 `kysymykset.md` holds the same questions as a numbered list in Markdown, each context line a
 sub-item in the transcript's own form, `[00:12:06] **Puhuja 2:** text`, so the page plays it.
