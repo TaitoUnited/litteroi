@@ -556,6 +556,31 @@
   page, the scoring script and each clip's errors in `results.tsv` were kept in
   `~/Downloads/litteroi-test-audio/results/compare-chrome/`, which was gone by 2026-12-04.
 
+## Why not a Finnish fine-tune
+
+- GAIK's `whisper-large-v3-fi-dialects` is large-v3 fine-tuned (LoRA, merged) on Finnish dialects,
+  parliament speech, FLEURS and VoxPopuli. Its README gives it 19.4% of the
+  words wrong on SKN dialect speech against 40.4% for large-v3, and 7.6% against 7.4% on FLEURS.
+- On 2026-12-04, 50 sentences of the FLEURS Finnish test set (817 words) and 50 of the English one
+  (1,108 words) went through large-v3 and the fine-tune in Hugging Face transformers 5.26, float16
+  on the M5 MacBook Air's GPU with greedy decoding, each clip's language detected first, and through
+  `litteroi-cli transcribe`. All were scored as above, with hyphens read as spaces.
+- On Finnish large-v3 got 7.1% of the words wrong (58), the fine-tune 8.0% (65) and `litteroi-cli`
+  7.5% (61); on English 5.1% (56), 5.4% (60) and 5.2% (58). The fine-tune made more errors on 8
+  Finnish clips and fewer on 3, and on 7 and 7 English ones. In 95% of 10,000 resamplings of the
+  clips it stayed 0.0 to 1.9 points above large-v3 on Finnish and -0.6 to 1.4 on English. Both
+  named the right language for all 100 clips.
+- The fine-tune misspelled common words, such as "verinteisemmät" for "perinteisemmät" and
+  "saaaristoissa", and wrote "kannabissavukkeita" apart. About 40% of each engine's errors fell in
+  the clips with numbers, 12 Finnish and up to 16 English ones, which Whisper mostly writes as
+  digits and FLEURS mostly spells out.
+- So sending Finnish windows to the fine-tune and English ones to large-v3 gains nothing on
+  standard Finnish. Its gain is on dialects, which FLEURS does not have, and no meeting audio was
+  compared, since no meeting has a transcript a person wrote: `korjattu.md` is rewritten from
+  large-v3's own text, so large-v3 would win against it.
+- The clips, each engine's text, `results-<engine>.tsv` with each clip's errors and the scripts are
+  in `~/Downloads/litteroi-test-audio/results/compare-gaik/`.
+
 ## Distribution
 
 - `scripts/release.sh` publishes the GitHub release `litteroi-<build>`: the app,

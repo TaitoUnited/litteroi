@@ -85,8 +85,9 @@ user who each speaker is, then writes the corrected transcript and the minutes.
 ## Rules
 
 - Keep `openai_whisper-large-v3`. Turbo, Parakeet v3 and Qwen3-ASR made more errors on Finnish in
-  the GAIK benchmark (github.com/GAIK-project/finnish-asr). So did Chrome's speech recognition on
-  50 FLEURS Finnish sentences, and Nemotron 3.5 ASR by its model card (docs/design.md). Each
+  the GAIK benchmark (github.com/GAIK-project/finnish-asr). So did Chrome's speech recognition and
+  GAIK's Finnish dialect fine-tune on 50 FLEURS Finnish sentences, and Nemotron 3.5 ASR by its
+  model card (docs/design.md). Each
   window of speech is transcribed in Finnish or English, whichever Whisper hears in it, so a
   meeting may switch between the two.
   Whisper names a window's language from how it starts, so windows are cut at speaker turns.
