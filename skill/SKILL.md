@@ -186,13 +186,15 @@ the meeting from the transcript and ask the user in step 4 to confirm it, with t
 recommended answer. Write the name into the meeting's `nimi.txt`, which the page, `status` and
 the project's copy show.
 
-Write a short name into the meeting's `lyhenne.txt` too, which names the PDF to share: the kind
-of meeting in a word, then a word or two for the meeting, such as `daily sis-meks`, which gives
-`daily-fri-20-nov-2026-sis-meks-transcription.pdf`. The kind is what the user calls the meeting,
-which can differ from the event's title: the user calls the Monday "Sisäinen: Meks status" a
-weekly. Take both from the project's memory when it names them for the series; otherwise pick them,
-and when unsure ask in step 4 with the pick as the recommended answer. Two meetings of one day get
-short names that differ, so neither PDF replaces the other.
+Write a short name into the meeting's `lyhenne.txt` too, which names the PDF to share: the kind of
+meeting in a word, then a word or two for the meeting, such as `daily int-meks`, which gives
+`daily-fri-20-nov-2026-int-meks-transcription.pdf`. Its words are English, as `ext` for external is,
+so an internal meeting is `int`: "käytä jotain toista lyhennettä sisäiselle englanniks ku ext on
+external", the user said on 4.12.2026 of `checkin sis-meks`. The kind is what the user calls the
+meeting, which can differ from the event's title: the user calls the Monday "Sisäinen: Meks status"
+a weekly. Take both from the project's memory when it names them for the series; otherwise pick
+them, and when unsure ask in step 4 with the pick as the recommended answer. Two meetings of one day
+get short names that differ, so neither PDF replaces the other.
 
 ## Asking who spoke
 
@@ -336,6 +338,16 @@ videos that was transcribed before 17.11.2026 gets the file in a few seconds wit
   speak through one tile, or through none when both are muted. A short line said while someone
   else talks shows the tile of the one talking. The Mac never plays the user's own microphone, so
   the user's tile is left out for every label but their own.
+- Meet moves its outline up to 6 s after the voice starts, a median of 1.8 s over 48 voice starts in
+  the call of 24.11.2026 and 3.2 s over 11 on 3.12.2026, and drops it a median of 2.3 s after the
+  voice stops, while the level meter in a tile's top right corner, three dots that rise into bars,
+  moves with the voice. So a line of a few seconds said between other voices, or a part of one, can
+  fall wholly inside another tile's outline, and its row in the file decides nothing. A question
+  that names a tile for such a line rests on the frames `shot` saves at its words and at each second
+  up to three seconds after them, and says what the meter and the outline show at which second,
+  never that the call outlined a tile while the line was said. On 3.12.2026 a question said Meet
+  outlined Clara's tile at 00:00:44, where the video showed Emma's outline until 00:00:47, and the
+  user answered "what. eikä kehystänyt. yhdistä tarkemmin äänen ja visuaalin ajoitus".
 - In a room meeting, one whose `transcript.md` starts with a `Huonepalaveri:` line, the outline
   is no evidence for anyone in the room. On 23.11.2026 the one laptop in the call heard all three
   people, so every label had its owner's tile at 100 %. A question there gives no tile as a guess
@@ -497,7 +509,7 @@ into `~/Downloads/litteroi/` and whose path it prints:
   ~/Litteroi/<meeting> ~/Downloads/litteroi
 ```
 
-The PDF is A4, named from `lyhenne.txt` such as `daily-fri-20-nov-2026-sis-meks-transcription.pdf`,
+The PDF is A4, named from `lyhenne.txt` such as `daily-fri-20-nov-2026-int-meks-transcription.pdf`,
 and holds the title, a
 note that a machine transcribed the recording and Claude corrected it for reading, the whole of
 `muistio.md` and every line with its time; without `--minutes` it holds only the speakers of

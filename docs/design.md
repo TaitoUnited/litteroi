@@ -134,10 +134,16 @@
   is no outline, and an outlined tile with no name to read is left out. Finding the lines took 6 s
   for a 24-minute video and reading the name in each frame 135 s more, so a name is read again
   only when the white pixels where it stood change, which brought the whole to 5 s.
-- The recorder writes a frame whenever the screen changes, up to 2 a second, and the outline
-  coming and going is such a change, so an outline is timed to half a second. It follows the sound:
-  taken as 0, 0.5, 1, 1.5 and 2 s late, the first version of the reading named another person than
-  the minutes on 20, 15, 11, 13 and 17 lines, so the tool takes it as 1 s late.
+- The recorder writes a frame whenever the screen changes, up to 2 a second, and the outline coming
+  and going is such a change, so an outline is timed to half a second. It follows the sound: taken
+  as 0, 0.5, 1, 1.5 and 2 s late, the first version of the reading named another person than the
+  minutes on 20, 15, 11, 13 and 17 lines, so the tool takes it as 1 s late. Checked again on
+  4.12.2026 on the four Meet calls whose videos were still on the Mac, two of them held in one room:
+  the share of speech whose tile was outlined that much later moved by at most 6 points between 0.5
+  and 2.5 s in each, so 1 s stays. The outline started a median of 1.8 s after a voice did over 48
+  starts of the 24.11. call and 3.2 s over 11 of the 3.12. one, up to 6 s, and ended a median of
+  2.3 s after it, while the level meter in a tile's corner moved with the voice. So no delay times a
+  short line said between two voices, and the skill looks at the frames after it.
 - For each speaker label, and for each line of the transcript, the file gives the seconds of its
   words, the seconds of those with an outlined tile on screen and each name's share of them. The
   Mac never plays the user's own microphone, so the user's tile is outlined while they talk over
