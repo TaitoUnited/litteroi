@@ -74,6 +74,7 @@ public struct MeetingPage {
         <header>
         <h1>Palaveri \(Self.escape(title))\(name.map { ": " + Self.escape($0) } ?? "")</h1>
         <nav>\(sections.map { "<a href=\"#\($0.id)\">\($0.heading)</a>" }.joined(separator: " "))</nav>
+        \(questions == nil ? "" : "<span id=\"progress\"></span>")
         \(player)
         </header>
         <main>
@@ -125,7 +126,7 @@ public struct MeetingPage {
         func clip(_ item: String, asking question: String) -> Clip? {
             guard let match = item.wholeMatch(of: quoted) else { return nil }
             let second = Int(match.1)! * 3600 + Int(match.2)! * 60 + Int(match.3)!
-            var clip = TimedLine.clip(of: String(match.5), at: second, in: lines) ?? Clip(start: Double(second))
+            var clip = TimedLine.clip(of: String(match.5), at: second, in: lines)
             clip.asked = question.contains("**\(match.4)**") || question.contains("**\(match.4):")
             return clip
         }
@@ -274,6 +275,7 @@ public struct MeetingPage {
     header { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px;
       padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--line); }
     header h1 { font-size: 18px; margin: 0; }
+    #progress { color: var(--muted); font-size: 14px; white-space: nowrap; }
     nav a { margin-right: 12px; }
     audio { flex: 1 1 320px; min-width: 0; height: 36px; }
     main { max-width: 900px; padding: 8px 24px 40vh; }
@@ -369,8 +371,16 @@ public struct MeetingPage {
           if (value?.yes) accept(field, true);
         }
       } catch {}
+      const progress = document.getElementById("progress");
+      const asked = fields.filter(field => field.matches("textarea.answer"));
+      function count() {
+        const done = asked.filter(field => field.value.trim() || accepted(field)).length;
+        if (progress) progress.textContent = `Vastattu ${done} / ${asked.length}`;
+      }
+      count();
       answers.addEventListener("input", event => {
         if (event.target.matches("textarea.answer") && event.target.value.trim()) accept(event.target, false);
+        count();
         try { localStorage.setItem(key, JSON.stringify(Object.fromEntries(fields.map(field => [id(field), accepted(field) ? { yes: true } : field.value])))); } catch {}
       });
       document.getElementById("make-prompt").addEventListener("click", async () => {

@@ -205,22 +205,24 @@ instead. For every other speaker label, `Puhuja 1` or `Speaker 1` and so on, giv
 with what it rests on, then the context of one or two of that speaker's lines, picked to show who it
 is, such as a greeting by name or the speaker's own topic: the line before, the speaker's line and
 the line after, each with its timestamp and label, a long line cut to its part that matters with
-`...`. List the speaker's other short lines with their times; no time to listen from, since the
-page plays each quoted line from its quoted part. Number each meeting's questions from 1, in the
-order the meeting reached them: by the time of each question's earliest line, quoted or listed, so
-the page reads from the start of the meeting to its end. A question asked again is numbered anew
-with the rest. Each page copies its own prompt, which names its folder, and in the chat the
-questions stand under each meeting's folder name, so a number need not be unique across meetings.
-Ask too about a name the transcript spells two ways or that Whisper may have misheard. Before
-`korjattu.md` is written, each such name or term, such as a company, a product or a place, is
-searched on the web as well as in the project's Slack, mail and repository, and `korjattu.md`
-takes the spelling a source gives. A question is asked only about what the search leaves open,
-with the spelling found as its guess and the source on its line. On 24.11.2026 a question asked
-how to spell the company Whisper heard as AdaFi, which a web search finds as Adafy Oy, and the
-user answered "ens kerralla web searchaa claude litteroinnin aikana tollaset". The user may
-confirm a guess, give a name, say two labels are one person, say a label mixes two people, call its
-lines unclear, which makes them `Epäselvä`, or say they do not know; a question the user cannot
-settle from the text is asked again with its context.
+`...`. List the speaker's other short lines with their times; no time to listen from, since the page
+plays each quoted line from its quoted part. Number each meeting's questions from 1, in the order
+the meeting reached them: by the time of each question's earliest line, quoted or listed, so the
+page reads from the start of the meeting to its end. A question asked again or added in a later
+round takes its place by time among the rest, and all are numbered anew: on 4.12.2026 the mark
+questions were added after the speaker questions, and the user answered "jatkossa nää kysarit sais
+tulla kronologisesssa jarjestuksessa". `relisten.py --check` names each question out of that order.
+Each page copies its own prompt, which names its folder, and in the chat the questions stand under
+each meeting's folder name, so a number need not be unique across meetings. Ask too about a name the
+transcript spells two ways or that Whisper may have misheard. Before `korjattu.md` is written, each
+such name or term, such as a company, a product or a place, is searched on the web as well as in the
+project's Slack, mail and repository, and `korjattu.md` takes the spelling a source gives. A
+question is asked only about what the search leaves open, with the spelling found as its guess and
+the source on its line. On 24.11.2026 a question asked how to spell the company Whisper heard as
+AdaFi, which a web search finds as Adafy Oy, and the user answered "ens kerralla web searchaa claude
+litteroinnin aikana tollaset". The user may confirm a guess, give a name, say two labels are one
+person, say a label mixes two people, call its lines unclear, which makes them `Epäselvä`, or say
+they do not know; a question the user cannot settle from the text is asked again with its context.
 
 A guess at who says a line, or each part of a line that holds two voices, reads the lines around
 it as a conversation first: who in the meeting would say that to whom, given each person's role
@@ -232,18 +234,21 @@ kerralla". Claude's reading: a question comes from someone who does not know its
 one who built what it asks about is an unlikely asker, and someone who did neither the work nor
 the design, such as the project manager, is the likelier one.
 
-A `transcript.md` whose first line under the title starts `Huonepalaveri:` is of a meeting held
-in one room while a call ran on the Mac, as on 23.11.2026, when three people sat around one
-MacBook and a colleague's laptop was in the call. The call track held sound for under a tenth of
-the recording, so the tool left it out and told the speakers apart on the mic track: every label
-is a voice in the room, or one the mic heard from the Mac's speakers. The line says how many
-voices there are and whether one got the user's first name: the voice that was 6 dB or more above
-the others on the mic, so most likely the one sitting at the Mac. That is a guess from one
-meeting, so ask about the user's own label too in such a meeting, with that as its guess, and
-when no voice got the name, ask which label is the user. The line itself stays out of
-`korjattu.md`, and the minutes say under `Puhujat` that the meeting was held in one room and that
-the speakers were told apart by voice from one mic, so a short line or one said over another may
-carry the wrong name.
+A `transcript.md` whose first line under the title starts `Huonepalaveri:` is of a meeting held in
+one room while a call ran on the Mac, as on 23.11.2026, when three people sat around one MacBook and
+a colleague's laptop was in the call. The call track held sound for under a tenth of the recording,
+so the tool left it out and told the speakers apart on the mic track: every label is a voice in the
+room, or one the mic heard from the Mac's speakers. The line says how many voices there are and
+whether one got the user's first name: the voice that was 6 dB or more above the others on the mic,
+so most likely the one sitting at the Mac. That is a guess from one meeting, so ask about the user's
+own label too in such a meeting, with that as its guess, and when no voice got the name, ask which
+label is the user. The line itself stays out of `korjattu.md`, and the minutes say under `Puhujat`
+that the meeting was held in one room and that the speakers were told apart by voice from one mic,
+so a short line or one said over another may carry the wrong name. A person the call shows who gets
+no voice was there and did not speak: the minutes name them under `Puhujat` as present without a
+line, and no question asks about them. "mitä toi ees tarkoittaa? siellä ne oli vaikka eivat
+puhuneet", the user answered on 5.12.2026 to whether two such people should be left out of the
+speakers.
 
 When the mic track holds no speech, or only what Whisper makes of silence, such as `you`, check
 the track before any reply or the minutes say why. A stretch in which every sample of `mic.caf`
@@ -413,15 +418,17 @@ python3 -I ~/.claude/skills/litteroi/relisten.py --check ~/Litteroi/<meeting>
 ```
 
 Each question asks about one mark, and its quote shows no other mark: it is cut with `...` before
-one, and the words it runs on to past its own mark leave out another question's mark:
-"its very hard to tell you which question im answering to", the user said on 2.12.2026, after
-answering "remove the ? from the second one" to questions that held two or three marks. The
-question names the speaker in bold, puts the reading it recommends so that yes keeps it, and
-gives Whisper's words from `transcript.md`, as `**Ville Suvilaakso** 00:48:51: jätetäänkö "tässä
-VPN-[epäselvä]" epäselväksi? Whisper kuuli "tässä VPN-pälin purkissa"`, or a better guess in the
-mark's place when the lines around it or a hearing give one. In step 5 a yes takes the
-`[?]` off or keeps the `[epäselvä]`, words given replace the passage, and the minutes change where
-their meaning did.
+one, and the words it runs on to past its own mark leave out another question's mark: "its very hard
+to tell you which question im answering to", the user said on 2.12.2026, after answering "remove the
+? from the second one" to questions that held two or three marks. The question names the speaker in
+bold, puts the reading it recommends so that yes keeps it, and gives Whisper's words from
+`transcript.md`. No mark stays: the question offers a guess in the mark's place when the lines
+around it or a hearing give one, else the mark's removal, as `**Ville Suvilaakso** 00:48:51:
+poistetaanko [epäselvä] kohdasta "tässä VPN-[epäselvä]"? Whisper kuuli "tässä VPN-pälin purkissa"`,
+and never whether to leave it unclear: "älä koskaan jätä mitään epäselvää. poista epäselvä pois.
+lause on järkevä", the user answered such a question on 5.12.2026. In step 5 a yes takes the `[?]`
+off or the `[epäselvä]` out, words given replace the passage, and the minutes change where their
+meaning did.
 
 ## korjattu.md
 

@@ -273,6 +273,15 @@
   stopped at the comma after an unclear word left out the words it is made out from. A clip that
   played on past its quote's text was then too long to read along. The page keeps each answer under a hash of its question's words, since a new round
   numbered from 1 again had shown the last round's answers.
+- Every clip stops. A quote none of whose parts Whisper heard alike, such as "Siis mä venaan"
+  against "Herran katsomassa", played from its time with no end, on to the end of the meeting, so it
+  plays the lines that start in its second or the one before, at most 10 s, and 8 s when there is no
+  such line. A pause over 3 s between two of a clip's words ends it before the pause, since Whisper
+  put "Huomenta." 16 s after the rest of its line. A clip under 3 s, such as a lone "Joo.", plays
+  1.5 s more on each side. The user answered "ihan mahdottoman liian pitka kohta", "liian pitka
+  leike" and "liian lyhyt leike" to such clips on 5.12.2026. The header counts the answered
+  questions, as "Vastattu 12 / 86", after the user asked the same day for "some sort of progress
+  indicator here on how many things i still ahve to answer".
 - A screen video starts at the meeting second its file is named for, with a black frame until
   ScreenCaptureKit's first frame comes, about three seconds later. Its movie used to start at that
   first frame, which put every frame about three seconds early against the audio. The black frame

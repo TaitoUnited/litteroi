@@ -273,7 +273,7 @@ private func sine(_ format: AVAudioFormat, seconds: Double, amplitude: Float = 0
     #expect(page.contains(##"<p class="line s0" id="t-00-00-06"><a class="t" href="#t-00-00-06" data-t="6">00:00:06</a> <b>Minä:</b> Huomenta.</p>"##))
     #expect(page.contains(##"id="t-00-00-06-2""##))
     #expect(page.contains(##"<ol start="15"><li>"##))
-    #expect(page.contains(##"<a class="t clip" href="#t-00-04-05" data-t="245">00:04:05</a> <b>Puhuja 4:</b> Kiitos Klara."##))
+    #expect(page.contains(##"<a class="t clip" href="#t-00-04-05" data-t="245" data-end="253">00:04:05</a> <b>Puhuja 4:</b> Kiitos Klara."##))
     #expect(page.contains("Kuka &lt;muu&gt;?"))
     #expect(page.contains(##"<form id="answers" data-folder="~/Litteroi/2026-11-04-0845" data-name="">"##))
     #expect(page.contains(##"<textarea class="answer" data-q="15""##))
@@ -316,7 +316,7 @@ private func sine(_ format: AVAudioFormat, seconds: Double, amplitude: Float = 0
     ).html
     #expect(page.contains(##"Other line: <a class="t" href="#t-00-10-00" data-t="600">00:10:00</a>."##))
     #expect(page.contains(##"<a class="t clip asked" href="#t-00-10-00" data-t="615" data-end="635.5">00:10:00</a> <b>Puhuja 1:</b>"##))
-    #expect(page.contains(##"<a class="t clip" href="#t-00-09-00" data-t="540">00:09:00</a> <b>Akira:</b> Joo."##))
+    #expect(page.contains(##"<a class="t clip" href="#t-00-09-00" data-t="540" data-end="548">00:09:00</a> <b>Akira:</b> Joo."##))
     #expect(line.clip(of: "Aivan muuta puhetta tässä")?.clip == nil)
     #expect(line.clip(of: "Mitäs? Onko jotain akuuttia? ... vähän sekunniksi ...")?.clip == Clip(start: 600, end: 635.5))
 }
@@ -346,6 +346,30 @@ private func sine(_ format: AVAudioFormat, seconds: Double, amplitude: Float = 0
     #expect(ville.clip(of: "Eli siinä ei ole kellonaikarajoituksia, on päivämäärärajoitus [?]")?.clip == Clip(start: 0, end: 8.8))
     #expect(ville.clip(of: "Eli siinä ei ole kellonaikarajoituksia, on päivämäärärajoitus [?],")?.clip == Clip(start: 0, end: 8.8))
     #expect(clara.clip(of: "...pikkusen käytettävämmän [epäselvä], mitä siihen,")?.clip == Clip(start: 0.5, end: 2.9))
+}
+
+@Test func givesEveryClipAnEndAndALoneWordRoomAround() {
+    let late = TimedLine(start: 93.7, end: 111.5, words: [
+        .init(start: 93.7, end: 93.9, text: "Oh,"), .init(start: 93.9, end: 94.2, text: "wow."),
+        .init(start: 94.2, end: 94.4, text: "Mennään"), .init(start: 94.4, end: 94.9, text: "sinne."),
+        .init(start: 110.1, end: 111.5, text: "Huomenta."),
+    ])
+    #expect(late.clip(of: "Oh, wow. Mennään sinne. Huomenta.")?.clip == Clip(start: 93.7, end: 94.9))
+    let heardOtherwise = [
+        TimedLine(start: 76.7, end: 79.5, words: [.init(start: 76.7, end: 79.5, text: "Siis mä venasin katsomassa sitä viestintää.")]),
+        TimedLine(start: 77.8, end: 80.1, words: [.init(start: 77.8, end: 80.1, text: "Herran katsomassa.")]),
+    ]
+    #expect(TimedLine.clip(of: "Hoidatteko te, Taito?", at: 77, in: heardOtherwise) == Clip(start: 76.7, end: 80.1))
+    #expect(TimedLine.clip(of: "Joo.", at: 300, in: []) == Clip(start: 300, end: 308))
+    let joo = [TimedLine(start: 198.5, end: 199.5, words: [.init(start: 198.5, end: 199.5, text: "Joo,")])]
+    #expect(TimedLine.clip(of: "Joo.", at: 198, in: joo) == Clip(start: 197, end: 201))
+}
+
+@Test func countsTheAnsweredQuestionsInTheHeader() {
+    let page = MeetingPage(title: "2026-12-03-0946", questions: "1. Kuka?\n2. Mitä?\n", transcript: "").html
+    #expect(page.contains(#"<span id="progress"></span>"#))
+    #expect(page.contains("Vastattu ${done} / ${asked.length}"))
+    #expect(!MeetingPage(title: "2026-12-03-0946", transcript: "").html.contains(#"id="progress""#))
 }
 
 @Test func ordersScreenVideosByTheSecondTheyStartAt() throws {

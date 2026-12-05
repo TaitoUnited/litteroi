@@ -2,7 +2,8 @@
 """Hear each marked line of a meeting's korjattu.md again, or check that every mark is asked.
 
   python3 -I relisten.py ~/Litteroi/<meeting>          re-transcribe the marked lines
-  python3 -I relisten.py --check ~/Litteroi/<meeting>  list marks no question covers
+  python3 -I relisten.py --check ~/Litteroi/<meeting>  list marks no question covers,
+                                                       and questions out of time order
 
 A marked line holds [?] or [epäselvä], or has the speaker Epäselvä. Its clip runs from the
 first to the last word of the Whisper lines that start in its second, a second either side,
@@ -51,7 +52,15 @@ def check(meeting):
     for t, sp, text, n in missing:
         print(f'{t} {sp}: {n} kysymättä: {text[:150]}')
     print(f'{sum(m[3] for m in missing)} merkkiä ilman kysymystä')
-    return 1 if missing else 0
+    late = []
+    if os.path.exists(path):
+        blocks = re.split(r'\n(?=\d+\. )', open(path, encoding='utf-8').read())
+        times = [(b.split('.', 1)[0], min(int(h) * 3600 + int(mi) * 60 + int(s) for h, mi, s in found))
+                 for b in blocks if (found := re.findall(r'(\d\d):(\d\d):(\d\d)', b))]
+        late = [(n, t) for (_, before), (n, t) in zip(times, times[1:]) if t < before]
+        for n, t in late:
+            print(f'kysymys {n} ({t // 3600:02d}:{t // 60 % 60:02d}:{t % 60:02d}) on ajassa edellistään aiempi')
+    return 1 if missing or late else 0
 
 
 def has_sound(track):

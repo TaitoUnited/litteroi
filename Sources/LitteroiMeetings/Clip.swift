@@ -2,13 +2,19 @@ import Foundation
 
 /// The seconds of the meeting between which the part of a line that a question quotes is said.
 /// A line carries the time its utterance starts, and an utterance can run for minutes, so the
-/// page plays a quoted part from its own first word. Without word times the clip is the line
-/// from its start, with no end.
+/// page plays a quoted part from its own first word.
 struct Clip: Equatable {
     var start: Double
     var end: Double?
     /// The line's speaker is the one its question asks about.
     var asked = false
+
+    /// A clip under 3 s, such as a lone "Joo.", plays 1.5 s more on each side: one that short was
+    /// too short to tell whether anyone spoke.
+    var audible: Clip {
+        guard let end, end - start < 3 else { return self }
+        return Clip(start: max(0, start - 1.5), end: end + 1.5, asked: asked)
+    }
 }
 
 /// A transcript line's times and words as `transcript.json` holds them.
@@ -45,10 +51,22 @@ public struct TimedLine: Decodable, Sendable {
     /// Where `quote` is said on the line that starts at `second`: the line as the corrected
     /// transcript words it, cut to its parts that matter with `...`. Whisper's words differ from
     /// the corrected ones, so each part is matched to the stretch of words most like it, in order.
-    static func clip(of quote: String, at second: Int, in lines: [TimedLine]) -> Clip? {
-        lines.filter { Int($0.start) == second }
+    static func clip(of quote: String, at second: Int, in lines: [TimedLine]) -> Clip {
+        let found = lines.filter { Int($0.start) == second }
             .compactMap { $0.clip(of: quote) }
             .max { $0.score < $1.score }?.clip
+        return (found ?? said(at: second, in: lines)).audible
+    }
+
+    /// A quote none of whose parts Whisper heard alike plays the lines that start in the second
+    /// before its time or in it, at most 10 s, and with no such line 8 s from its time: a clip
+    /// with no end played on to the end of the meeting.
+    static func said(at second: Int, in lines: [TimedLine]) -> Clip {
+        let near = lines.filter { (second - 1...second).contains(Int($0.start)) }
+        guard let start = near.map(\.start).min(), let end = near.map(\.end).max() else {
+            return Clip(start: Double(second), end: Double(second) + 8)
+        }
+        return Clip(start: start, end: min(end, start + 10))
     }
 
     func clip(of quote: String) -> (clip: Clip, score: Int)? {
@@ -79,6 +97,9 @@ public struct TimedLine: Decodable, Sendable {
         } else {
             last = end(after: last, atLeast: max(rest, unclearEnd ? 1 : 0), at: Self.endsSentence)
         }
+        // A pause over 3 s holds other voices or none, as the 16 s before "Huomenta." closing a
+        // line of 3.12.2026 did, so the clip stops before it.
+        if let pause = (first..<last).first(where: { words[$0 + 1].start - words[$0].end > 3 }) { last = pause }
         return (Clip(start: words[first].start, end: words[last].end), score)
     }
 
