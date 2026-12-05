@@ -33,7 +33,13 @@ user who each speaker is, then writes the corrected transcript and the minutes.
   stapled, which `scripts/update.sh` installs. It runs only on a pushed main with no local changes,
   and needs Xcode signed in to the team's account and a notarytool profile named `litteroi`.
 - Signing: `App/Signing.xcconfig` signs ad hoc; the untracked `App/Signing.local.xcconfig` names
-  a development certificate, so macOS keeps the microphone permission across builds.
+  a development certificate, so macOS keeps the microphone permission across builds. A build
+  signed with another certificate matches none of the old grants: macOS asks again for the
+  microphone and system audio and replaces those, but keeps the old screen recording grant, which
+  System Settings still shows as on, and asks at every recording, which then has no screen video.
+  The TCC log says `Failed to match existing code requirement` for `kTCCServiceScreenCapture`.
+  After a signing change, `tccutil reset ScreenCapture fi.taitounited.litteroi` removes that grant
+  so the next recording can ask for a new one.
 - The recorders need the microphone, system audio recording and screen recording permissions,
   so the app is launched by a person, not from a session.
 - Transcribe: `.build/debug/litteroi-cli <mic.wav> [--call <call.wav>] --output <folder>` writes
