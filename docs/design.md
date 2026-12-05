@@ -282,6 +282,20 @@
   leike" and "liian lyhyt leike" to such clips on 5.12.2026. The header counts the answered
   questions, as "Vastattu 12 / 86", after the user asked the same day for "some sort of progress
   indicator here on how many things i still ahve to answer".
+- Every `litteroi-cli page` run also writes `~/Litteroi/vastattavat.html`, the questions of every
+  meeting that has a `kysymykset.md` on one page, oldest meeting first, each under its date and
+  name with its own count beside the page's. The user wrote on 5.12.2026, in answers to one page,
+  "litterointi should probable have just all litteroitiavat things in one html in thef uture",
+  when three meetings waited with 2, 71 and 30 questions on three pages. Each meeting's clips play
+  its own `palaveri.m4a` and move its own screen videos, `Enter` runs on into the next meeting,
+  and one button copies one prompt holding each meeting's block as its own page copies it, one
+  after another, so the skill reads it as before. Both pages run one script, a meeting's own page
+  being a page of one meeting. Firefox keeps a `file:` page's local storage to that one file,
+  since its origin is the file's whole path while `security.fileuri.strict_origin_policy` is on,
+  as by default, so the two pages share no storage. The one page frames each meeting's own page,
+  hidden, at `#vastattavat`, and that page hands over its answers with `postMessage` and stores the
+  ones typed on the one page. Each side saves the time with its answers and the later save wins,
+  so answers typed on either page show on both.
 - A screen video starts at the meeting second its file is named for, with a black frame until
   ScreenCaptureKit's first frame comes, about three seconds later. Its movie used to start at that
   first frame, which put every frame about three seconds early against the audio. The black frame

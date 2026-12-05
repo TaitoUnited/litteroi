@@ -74,22 +74,26 @@ The tool is `~/Applications/Litteroi.app/Contents/MacOS/litteroi-cli`.
    speaker labels the user has not named yet left as they are. Then write the questions about who
    the speakers are, the meeting's name when it is still open, and each `[?]`, `[epäselvä]` and
    `Epäselvä` speaker that hearing it again leaves, as below, into the meeting's `kysymykset.md`,
-   quoting the lines of `korjattu.md`, and write the meeting's page, where the
-   user answers them. The reply gives each meeting's page address and its questions, one line
-   each with the label and the guess, says to answer on the page and paste the prompt that its
-   button, or `Enter` from the last answer, copies, and ends the turn there. The next-step box
-   under that reply carries no question and no button that takes every guess at once: the page
-   is where the user answers.
+   quoting the lines of `korjattu.md`, and write the meeting's page, which also writes the one
+   page where the user answers the questions of every meeting that waits, as "The page" says.
+   The reply gives the one page's address, names each meeting on it by its date and name with its
+   count of questions, says to answer on that page and paste the prompt that its button, or
+   `Enter` from the last answer, copies, and ends the turn there. The next-step box under that
+   reply carries no question and no button that takes every guess at once: the page is where the
+   user answers.
 
 5. Once the user has answered, by the page's prompt or in the chat, put the names into
    `korjattu.md`, write `muistio.md`, add to the glossary as below, delete `kysymykset.md` once
-   nothing in it is open, write the page again and copy the meeting to its project. The answer
+   nothing in it is open, write the page again and copy the meeting to its project. The one
+   page's prompt holds a block per meeting, each opening `litteroi, vastaukset palaveriin
+   <folder>`, and each block answers its own meeting. The answer
    `kyllä` takes the question's guess or its recommended answer. A question the prompt leaves
    open, `ei vastausta, jää auki`, stays in `kysymykset.md` and is asked again with its context.
 
 6. Make each meeting finished in step 5 ready to share in Slack, as below.
 
-7. Reply with each meeting's page address and its share. A meeting still transcribing in the
+7. Reply with each meeting's page address and its share, and while any meeting still waits for
+   answers, the one page's address as step 4 says. A meeting still transcribing in the
    background is named with the run it waits on; finish it when the run's notification arrives.
 
 Every reply names each meeting by its date and its name, such as 3.11. Viral Vegans x Taito
@@ -136,6 +140,15 @@ answer as `kyllä`. `Shift+Enter` moves the cursor back to the previous question
 plays and pauses, `Ctrl+L` plays the asked line, and a click on a timestamp inside a question
 plays it and keeps the cursor in that question's answer. The selected question lists these keys.
 
+Every `page` run also writes `~/Litteroi/vastattavat.html`, the one page: the questions of every
+meeting that has a `kysymykset.md`, oldest meeting first, each under its date and name with its
+own count beside the page's, and a meeting drops off once its `kysymykset.md` is deleted and
+`page` runs again. Each meeting's clips play its own audio and screens, `Enter` and `Shift+Enter`
+run on across meetings, `Ctrl+P` and `Ctrl+L` act on the selected question's meeting, and its one
+button copies one prompt with each meeting's block as the meeting's own page copies it. Answers
+typed on a meeting's own page show on the one page and back. `page` prints the meeting's address,
+then the one page's.
+
 A quoted line under a question plays from where its quoted part is said, by the word times in
 `transcript.json`, and the user reads along, so the quote shows every word its clip plays. A
 quote that ends in punctuation plays to its own last word, so run each quote past its mark to the
@@ -158,9 +171,17 @@ minutes per hour of audio:
 ~/Applications/Litteroi.app/Contents/MacOS/litteroi-cli words ~/Litteroi/<meeting>
 ```
 
-Every reply that asks about a meeting or finishes it gives its page's `file://` address, with the
-full path from the root, in a `text` block of its own on one line, which the user copies into
-Firefox's address bar, since the desktop app sends a click on a `file://` link to its side pane:
+Every reply that asks for answers gives the one page's `file://` address, never each meeting's,
+and names each meeting on it by its date and name with its count of questions. The user wrote on
+5.12.2026, in answers to one page, "litterointi should probable have just all litteroitiavat
+things in one html in thef uture", when three meetings waited on three pages. A reply that
+finishes a meeting gives that meeting's page address. Each address has the full path from the
+root and stands in a `text` block of its own on one line, which the user copies into Firefox's
+address bar, since the desktop app sends a click on a `file://` link to its side pane:
+
+```text
+file:///Users/<user>/Litteroi/vastattavat.html
+```
 
 ```text
 file:///Users/<user>/Litteroi/<meeting>/palaveri.html
@@ -212,8 +233,9 @@ page reads from the start of the meeting to its end. A question asked again or a
 round takes its place by time among the rest, and all are numbered anew: on 4.12.2026 the mark
 questions were added after the speaker questions, and the user answered "jatkossa nää kysarit sais
 tulla kronologisesssa jarjestuksessa". `relisten.py --check` names each question out of that order.
-Each page copies its own prompt, which names its folder, and in the chat the questions stand under
-each meeting's folder name, so a number need not be unique across meetings. Ask too about a name the
+Each meeting's block of the prompt names its folder, on the one page as on its own, and in the chat
+the questions stand under each meeting's folder name, so a number need not be unique across
+meetings. Ask too about a name the
 transcript spells two ways or that Whisper may have misheard. Before `korjattu.md` is written, each
 such name or term, such as a company, a product or a place, is searched on the web as well as in the
 project's Slack, mail and repository, and `korjattu.md` takes the spelling a source gives. A

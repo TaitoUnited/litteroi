@@ -29,8 +29,9 @@ Litteroi turns Finnish and English meetings into text on your own Mac. Nothing i
   each speaker is, fixes the transcript and writes `muistio.md`. Each meeting gets a page,
   `palaveri.html`, to open in Firefox: the questions, which you answer on the page and paste back as
   the prompt its button copies, the minutes and the whole transcript, where a click on a timestamp
-  plays the meeting from there. The names and terms you confirm go into `~/Litteroi/sanasto.txt`, so
-  the next meetings start from them. The finished meeting is also copied as one Markdown file to the
+  plays the meeting from there. The questions of every meeting that waits for answers are also on
+  one page, `~/Litteroi/vastattavat.html`, whose button copies one prompt for them all. The names
+  and terms you confirm go into `~/Litteroi/sanasto.txt`, so the next meetings start from them. The finished meeting is also copied as one Markdown file to the
   Claude Code project it belongs to, for later sessions there, and the transcript is written as a
   PDF in `~/Downloads/litteroi/` with a Slack draft to share it. Each meeting is named from your
   calendar, or Claude asks you. Claude reads the transcript and the names on the screen; the audio

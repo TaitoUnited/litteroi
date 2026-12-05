@@ -63,7 +63,9 @@ user who each speaker is, then writes the corrected transcript and the minutes.
   adds word times to a `transcript.json` from before they were kept, by transcribing the meeting
   again without changing its text. `litteroi-cli page <meeting folder>`
   writes the meeting's `palaveri.html`, whose timestamps play the meeting in Firefox and whose form
-  copies the answers to `kysymykset.md` as a prompt, and prints its `file://` address. `litteroi-cli
+  copies the answers to `kysymykset.md` as a prompt, then `vastattavat.html` beside the meeting
+  folders with the questions of every meeting that has a `kysymykset.md`, and prints both
+  `file://` addresses. `litteroi-cli
   export <meeting folder> <folder>` writes a finished meeting's minutes and corrected transcript as
   `<meeting>.md` into the folder, which the skill points at the meeting's Claude Code project.
   `litteroi-cli pdf <meeting folder> <folder>` writes its corrected transcript as an A4 PDF to

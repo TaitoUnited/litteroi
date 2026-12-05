@@ -372,6 +372,70 @@ private func sine(_ format: AVAudioFormat, seconds: Double, amplitude: Float = 0
     #expect(!MeetingPage(title: "2026-12-03-0946", transcript: "").html.contains(#"id="progress""#))
 }
 
+private func waitingMeeting(_ title: String, in root: URL, questions: String?, name: String? = nil) throws -> MeetingFolder {
+    let meeting = MeetingFolder(url: root.appending(path: title))
+    try FileManager.default.createDirectory(at: meeting.url, withIntermediateDirectories: true)
+    try "# \(title)\n\n[00:00:06] **Puhuja 1:** Huomenta.\n".write(to: meeting.transcript, atomically: true, encoding: .utf8)
+    try questions?.write(to: meeting.questions, atomically: true, encoding: .utf8)
+    try name?.write(to: meeting.nameFile, atomically: true, encoding: .utf8)
+    return meeting
+}
+
+@Test func gathersTheQuestionsOfEveryWaitingMeetingOnOnePage() throws {
+    let root = try temporaryFolder()
+    let weekly = try waitingMeeting("2026-12-03-0958", in: root, questions: "1. **Puhuja 1**: Jan?\n   - [00:00:06] **Puhuja 1:** Huomenta.\n2. Mitä?\n", name: "Viikkopalaveri")
+    let checkIn = try waitingMeeting("2026-12-03-0946", in: root, questions: "1. Kuka?\n", name: "Sisäinen: meks status")
+    _ = try waitingMeeting("2026-12-02-1500", in: root, questions: nil)
+    for url in [weekly.listening, weekly.page, weekly.screen(1, from: 20), weekly.browserCopy(of: weekly.screen(1, from: 20))] {
+        FileManager.default.createFile(atPath: url.path, contents: Data())
+    }
+    let page = AnswerPage(root: root).html
+    let checkInFolder = try MeetingPage(meeting: checkIn).folder, weeklyFolder = try MeetingPage(meeting: weekly).folder
+
+    let first = try #require(page.range(of: ##"<form class="answers" data-folder="\##(checkInFolder)" data-name="Sisäinen: meks status">"##))
+    let second = try #require(page.range(of: ##"<form class="answers" data-folder="\##(weeklyFolder)" data-name="Viikkopalaveri">"##))
+    #expect(first.lowerBound < second.lowerBound)
+    #expect(!page.contains("2026-12-02-1500"))
+    #expect(page.contains(##"<h2><span class="when">3.12.2026 klo 9.46</span> Sisäinen: meks status <span class="count"></span></h2>"##))
+    #expect(page.contains(##"<a href="#m-2026-12-03-0958">3.12. klo 9.58</a>"##))
+    #expect(page.contains(##"<textarea class="answer" data-q="1" data-key="\##(MeetingPage.answerKey("1. **Puhuja 1**: Jan?"))""##))
+    #expect(page.contains(##"<a class="t clip asked" href="2026-12-03-0958/palaveri.html#t-00-00-06" data-t="6" data-end="14">00:00:06</a>"##))
+    #expect(!page.contains(##"href="#t-"##))
+    #expect(page.contains(##"<div class="player" data-part="1" hidden><span>3.12. klo 9.58</span><audio controls preload="metadata" src="2026-12-03-0958/palaveri.m4a"></audio></div>"##))
+    #expect(page.components(separatedBy: "<audio").count == 2)
+    #expect(page.contains(##"<div class="screens" data-part="1" hidden><video class="screen" muted preload="metadata" data-start="20" src="2026-12-03-0958/screen-1-20.mp4"></video></div>"##))
+    #expect(page.contains(##"<iframe hidden src="2026-12-03-0958/palaveri.html#vastattavat"></iframe>"##))
+    #expect(!page.contains("2026-12-03-0946/palaveri.html"))
+    #expect(page.components(separatedBy: #"id="make-prompt""#).count == 2)
+    #expect(page.contains(#"<span id="progress"></span>"#) && page.contains("<kbd>Ctrl+L</kbd>"))
+    #expect(page.contains(MeetingPage.script))
+}
+
+@Test func copiesEveryMeetingsAnswersAsTheirOwnPagesDoAndSharesThem() {
+    let script = MeetingPage.script
+    #expect(script.contains(#"const lines = ["litteroi, vastaukset palaveriin " + form.dataset.folder + name + ":"];"#))
+    #expect(script.contains(#"prompt.value = blocks.join("\n\n");"#))
+    #expect(script.contains(#"const key = form => "litteroi " + form.dataset.folder;"#))
+    #expect(script.contains(##"const framed = window.parent !== window && location.hash === "#vastattavat";"##))
+    #expect(script.contains(#"parent.postMessage({ litteroi: key(forms[0]), answers: saved(forms[0]) ?? {} }, "*");"#))
+    #expect(script.contains(#"if (mine && (mine["@"] ?? 0) > (theirs["@"] ?? 0)) {"#))
+    #expect(script.contains(#""@": Date.now() };"#))
+    #expect(script.contains(##"if (link.getAttribute("href").startsWith("#")) history.replaceState"##))
+}
+
+@Test func rewritesTheOnePageAsMeetingsAreAnswered() throws {
+    let root = try temporaryFolder()
+    let meeting = try waitingMeeting("2026-12-03-1500", in: root, questions: "1. Kuka?\n", name: "Catch up")
+    let url = try AnswerPage.write(in: root)
+    #expect(url == root.appending(path: "vastattavat.html"))
+    #expect(try String(contentsOf: url, encoding: .utf8).contains("Catch up"))
+    try FileManager.default.removeItem(at: meeting.questions)
+    try AnswerPage.write(in: root)
+    let empty = try String(contentsOf: url, encoding: .utf8)
+    #expect(empty.contains("<p>Ei vastattavia palavereita.</p>"))
+    #expect(!empty.contains("Catch up") && !empty.contains("make-prompt") && !empty.contains(#"id="progress""#) && !empty.contains("<script>"))
+}
+
 @Test func ordersScreenVideosByTheSecondTheyStartAt() throws {
     let meeting = try MeetingFolder.create(in: try temporaryFolder())
     let older = meeting.url.appending(path: "screen-1.mov")

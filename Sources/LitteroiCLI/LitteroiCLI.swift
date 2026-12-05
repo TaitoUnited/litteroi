@@ -271,7 +271,7 @@ struct Status: ParsableCommand {
 
 struct Page: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
-        abstract: "Kirjoittaa palaverin sivun palaveri.html: kysymykset, muistio ja koko litteraatti, jonka aikaleimat soittavat palaverin äänen. Tulostaa sivun osoitteen."
+        abstract: "Kirjoittaa palaverin sivun palaveri.html: kysymykset, muistio ja koko litteraatti, jonka aikaleimat soittavat palaverin äänen. Kirjoittaa myös palaverikansioiden viereen sivun vastattavat.html, jolla ovat kaikkien vastausta odottavien palaverien kysymykset. Tulostaa molempien sivujen osoitteet."
     )
 
     @Argument(help: "Palaverikansio.")
@@ -282,6 +282,7 @@ struct Page: AsyncParsableCommand {
         try await MeetingMedia.export(meeting) { warnUnreadable($0, in: meeting) }
         try MeetingPage(meeting: meeting).html.write(to: meeting.page, atomically: true, encoding: .utf8)
         print(meeting.page.absoluteString)
+        print(try AnswerPage.write(in: meeting.url.absoluteURL.deletingLastPathComponent()).absoluteString)
     }
 }
 

@@ -118,10 +118,26 @@ public struct MeetingPage {
     /// The questions, each numbered one with a field for its answer, and a button that copies the
     /// answers as a prompt for the litteroi skill. A question left blank stays open in the prompt.
     /// The cursor stays in an answer, so the selected question lists only the keys of its field.
-    /// A sub-item that quotes a transcript line is a clip, played from where its quoted part starts.
-    /// It is an asked one when the question's own line names its speaker in bold.
     static func form(_ markdown: String, folder: String, name: String?, audio: Bool = false,
                      lines: [TimedLine] = []) -> String {
+        """
+        <form id="answers" data-folder="\(escape(folder))" data-name="\(escape(name ?? ""))">
+        \(questionList(markdown, lines: lines))
+        <div class="keys" id="keys" hidden>\(keys(audio: audio))</div>
+        \(copyButton)
+        </form>
+        """
+    }
+
+    static let copyButton = """
+    <p><button type="button" id="make-prompt">Kopioi vastaukset kehotteeksi</button> <span id="prompt-status"></span></p>
+    <textarea id="prompt" rows="8" readonly hidden></textarea>
+    """
+
+    /// The questions with their fields. A sub-item that quotes a transcript line is a clip, played
+    /// from where its quoted part starts. It is an asked one when the question's own line names its
+    /// speaker in bold.
+    static func questionList(_ markdown: String, lines: [TimedLine]) -> String {
         let quoted = #/^\[(\d\d):(\d\d):(\d\d)\] \*\*(.+?):\*\* ?(.*)$/#
         func clip(_ item: String, asking question: String) -> Clip? {
             guard let match = item.wholeMatch(of: quoted) else { return nil }
@@ -147,15 +163,7 @@ public struct MeetingPage {
             <textarea class="answer" data-q="\(question.number)" data-key="\(answerKey(question.lines[0]))" rows="2" placeholder="\(answerHint)"></textarea></div>
             """
         }
-        return """
-        <form id="answers" data-folder="\(escape(folder))" data-name="\(escape(name ?? ""))">
-        \(blocks(preamble.joined(separator: "\n")))
-        \(fields.joined(separator: "\n"))
-        <div class="keys" id="keys" hidden>\(keys(audio: audio))</div>
-        <p><button type="button" id="make-prompt">Kopioi vastaukset kehotteeksi</button> <span id="prompt-status"></span></p>
-        <textarea id="prompt" rows="8" readonly hidden></textarea>
-        </form>
-        """
+        return blocks(preamble.joined(separator: "\n")) + "\n" + fields.joined(separator: "\n")
     }
 
     /// The page keeps an answer under its question's words, not its number, so a new round of
@@ -307,12 +315,23 @@ public struct MeetingPage {
     """
 
     static let script = """
-    const audio = document.getElementById("audio");
-    const screens = [...document.querySelectorAll("video.screen")];
+    // The one page, vastattavat.html, has a part per meeting to answer, whose player and screens
+    // carry its data-part; a meeting's own page is one part.
+    const sections = [...document.querySelectorAll("section.meeting")];
+    const parts = sections.length ? sections.map(section => {
+      const box = name => document.querySelector(`${name}[data-part="${section.dataset.part}"]`);
+      const player = box(".player"), screenBox = box(".screens");
+      return { section, player, screenBox, audio: player?.querySelector("audio"), screens: [...(screenBox?.querySelectorAll("video.screen") ?? [])] };
+    }) : [{ audio: document.getElementById("audio"), screens: [...document.querySelectorAll("video.screen")] }];
+    const partOf = element => parts.find(part => part.section?.contains(element)) ?? parts[0];
+    // The one page frames a meeting's own page at this address to share its answers.
+    const framed = window.parent !== window && location.hash === "#vastattavat";
+    if (framed) for (const media of document.querySelectorAll("audio, video")) { media.removeAttribute("src"); media.load(); }
     const lines = [...document.querySelectorAll(".line")].map(line => [Number(line.querySelector("a.t").dataset.t), line]);
-    let current;
-    function show(seconds) {
-      for (const video of screens) {
+    // A clip stops half a second after its quoted part; any other timestamp plays on.
+    let current, shown, clip, stopAt = null, touched = false;
+    function show(part, seconds) {
+      for (const video of part.screens) {
         const local = seconds - Number(video.dataset.start);
         video.hidden = local < 0 || local > video.duration;
         if (!video.hidden && Math.abs(video.currentTime - local) > 0.6) video.currentTime = local;
@@ -321,88 +340,157 @@ public struct MeetingPage {
       for (const [start, line] of lines) { if (start <= seconds) hit = line; else break; }
       if (hit !== current) { current?.classList.remove("now"); hit?.classList.add("now"); current = hit; }
     }
-    function seek(seconds, play) {
-      if (audio) { audio.currentTime = Math.max(0, seconds - 1); if (play) audio.play(); }
-      show(seconds);
+    function seek(part, seconds, play) {
+      if (part.audio) { part.audio.currentTime = Math.max(0, seconds - 1); if (play) part.audio.play(); }
+      show(part, seconds);
     }
-    // A clip stops half a second after its quoted part; any other timestamp plays on.
-    let clip, stopAt = null;
+    // Only the selected meeting's player and screens show, and the other meetings stop.
+    function setPart(part) {
+      if (part === shown) return;
+      shown = part;
+      stopAt = null;
+      for (const other of parts) {
+        if (other.player) other.player.hidden = other !== part;
+        if (other.screenBox) other.screenBox.hidden = other !== part;
+        if (other !== part) other.audio?.pause();
+      }
+      if (sections.length) document.body.classList.toggle("with-screens", part.screens.length > 0);
+    }
     function play(link) {
+      const part = partOf(link);
+      setPart(part);
       clip?.closest("li").classList.remove("playing");
       clip = link.classList.contains("clip") ? link : undefined;
       clip?.closest("li").classList.add("playing");
       stopAt = clip?.dataset.end ? Number(clip.dataset.end) + 0.5 : null;
-      seek(Number(link.dataset.t), true);
+      seek(part, Number(link.dataset.t), true);
     }
     document.addEventListener("click", event => {
       const link = event.target.closest("a.t");
       if (!link) return;
       event.preventDefault();
       if (event.detail) link.blur();
-      history.replaceState(null, "", link.getAttribute("href"));
+      // On the one page a timestamp links to the line on its meeting's own page.
+      if (link.getAttribute("href").startsWith("#")) history.replaceState(null, "", link.getAttribute("href"));
       play(link);
     });
-    audio?.addEventListener("timeupdate", () => {
-      show(audio.currentTime);
-      if (stopAt === null || audio.currentTime < stopAt) return;
+    for (const part of parts) part.audio?.addEventListener("timeupdate", () => {
+      show(part, part.audio.currentTime);
+      if (part !== shown || stopAt === null || part.audio.currentTime < stopAt) return;
       // Further on, the user moved the player there.
-      if (audio.currentTime < stopAt + 2) audio.pause();
+      if (part.audio.currentTime < stopAt + 2) part.audio.pause();
       stopAt = null;
     });
     const target = location.hash ? document.getElementById(location.hash.slice(1)) : null;
-    if (target?.classList.contains("line")) seek(Number(target.querySelector("a.t").dataset.t), false);
+    if (target?.classList.contains("line")) seek(parts[0], Number(target.querySelector("a.t").dataset.t), false);
     // Enter in an empty answer takes the guess: the field shows kyllä greyed out and stays empty.
     function accept(field, yes) {
       field.dataset.yes = yes ? "1" : "";
       field.placeholder = yes ? "kyllä" : field.dataset.hint;
     }
     const accepted = field => field.dataset.yes === "1" && !field.value.trim();
-    const answers = document.getElementById("answers");
-    if (answers) {
-      const fields = [...answers.querySelectorAll("textarea:not(#prompt)")];
-      const id = field => field.dataset.key || field.id;
-      const key = "litteroi " + answers.dataset.folder;
-      for (const field of fields) field.dataset.hint = field.placeholder;
-      try {
-        const saved = JSON.parse(localStorage.getItem(key) || "{}");
-        for (const field of fields) {
-          const value = saved[id(field)];
-          field.value = typeof value === "string" ? value : "";
-          if (value?.yes) accept(field, true);
-        }
-      } catch {}
-      const progress = document.getElementById("progress");
-      const asked = fields.filter(field => field.matches("textarea.answer"));
-      function count() {
-        const done = asked.filter(field => field.value.trim() || accepted(field)).length;
-        if (progress) progress.textContent = `Vastattu ${done} / ${asked.length}`;
+    // Each meeting keeps its answers under its folder, with the time they were saved.
+    const forms = [...document.querySelectorAll("form[data-folder]")];
+    const id = field => field.dataset.key || field.id;
+    const key = form => "litteroi " + form.dataset.folder;
+    const fieldsOf = form => [...form.querySelectorAll("textarea:not(#prompt)")];
+    const frameOf = form => form.closest("section.meeting")?.querySelector("iframe");
+    function saved(form) {
+      try { return JSON.parse(localStorage.getItem(key(form))); } catch { return null; }
+    }
+    function store(form, answers) {
+      try { localStorage.setItem(key(form), JSON.stringify(answers)); } catch {}
+    }
+    function restore(form, answers) {
+      for (const field of fieldsOf(form)) {
+        const value = answers?.[id(field)];
+        field.value = typeof value === "string" ? value : "";
+        accept(field, value?.yes === true);
       }
+    }
+    const progress = document.getElementById("progress");
+    const asked = [...document.querySelectorAll("textarea.answer")];
+    const answered = field => field.value.trim() || accepted(field);
+    function count() {
+      const done = asked.filter(answered).length;
+      if (progress) progress.textContent = `Vastattu ${done} / ${asked.length}`;
+      for (const section of sections) {
+        const own = asked.filter(field => section.contains(field));
+        section.querySelector(".count").textContent = `Vastattu ${own.filter(answered).length} / ${own.length}`;
+      }
+    }
+    for (const form of forms) {
+      for (const field of fieldsOf(form)) field.dataset.hint = field.placeholder;
+      restore(form, saved(form));
+    }
+    count();
+    for (const type of ["keydown", "mousedown", "wheel", "input"]) addEventListener(type, () => { touched = true; }, { capture: true, passive: true });
+    document.addEventListener("input", event => {
+      const form = event.target.closest("form[data-folder]");
+      if (!form) return;
+      if (event.target.matches("textarea.answer") && event.target.value.trim()) accept(event.target, false);
       count();
-      answers.addEventListener("input", event => {
-        if (event.target.matches("textarea.answer") && event.target.value.trim()) accept(event.target, false);
-        count();
-        try { localStorage.setItem(key, JSON.stringify(Object.fromEntries(fields.map(field => [id(field), accepted(field) ? { yes: true } : field.value])))); } catch {}
-      });
-      document.getElementById("make-prompt").addEventListener("click", async () => {
-        const one = text => text.trim().replace(/\\s*\\n\\s*/g, "; ");
-        const name = answers.dataset.name ? " (" + answers.dataset.name + ")" : "";
-        const lines = ["litteroi, vastaukset palaveriin " + answers.dataset.folder + name + ":"];
-        for (const field of answers.querySelectorAll("textarea[data-q]")) {
+      const answers = { ...Object.fromEntries(fieldsOf(form).map(field => [id(field), accepted(field) ? { yes: true } : field.value])), "@": Date.now() };
+      store(form, answers);
+      frameOf(form)?.contentWindow?.postMessage({ litteroi: key(form), answers }, "*");
+    });
+    // Firefox keeps a file: page's local storage to that one file, so the one page frames each
+    // meeting's own page, which hands over its answers and keeps the ones typed on the one page.
+    // The answers saved last win.
+    function handOver() {
+      if (framed && forms.length) parent.postMessage({ litteroi: key(forms[0]), answers: saved(forms[0]) ?? {} }, "*");
+    }
+    addEventListener("message", event => {
+      if (framed) {
+        if (event.source !== parent || !forms.length || event.data?.litteroi !== key(forms[0])) return;
+        if (event.data.answers) store(forms[0], event.data.answers); else handOver();
+        return;
+      }
+      const form = forms.find(form => frameOf(form)?.contentWindow === event.source);
+      const theirs = event.data?.answers;
+      if (!form || event.data?.litteroi !== key(form) || !theirs) return;
+      const mine = saved(form);
+      if (mine && (mine["@"] ?? 0) > (theirs["@"] ?? 0)) {
+        event.source.postMessage({ litteroi: key(form), answers: mine }, "*");
+        return;
+      }
+      restore(form, theirs);
+      store(form, theirs);
+      count();
+      if (!touched) start();
+    });
+    // Another tab of the same page, or its frame on the one page, saved answers.
+    addEventListener("storage", event => {
+      const form = forms.find(form => key(form) === event.key);
+      if (!form) return;
+      restore(form, saved(form));
+      count();
+      handOver();
+    });
+    handOver();
+    for (const form of forms) frameOf(form)?.contentWindow?.postMessage({ litteroi: key(form) }, "*");
+    document.getElementById("make-prompt")?.addEventListener("click", async () => {
+      const one = text => text.trim().replace(/\\s*\\n\\s*/g, "; ");
+      const blocks = forms.map(form => {
+        const name = form.dataset.name ? " (" + form.dataset.name + ")" : "";
+        const lines = ["litteroi, vastaukset palaveriin " + form.dataset.folder + name + ":"];
+        for (const field of form.querySelectorAll("textarea[data-q]")) {
           lines.push(field.dataset.q + ". " + (one(field.value) || (accepted(field) ? "kyllä" : "ei vastausta, jää auki")));
         }
-        const prompt = document.getElementById("prompt");
-        prompt.value = lines.join("\\n");
-        prompt.rows = lines.length + 1;
-        prompt.hidden = false;
-        prompt.select();
-        const status = document.getElementById("prompt-status");
-        status.textContent = "Kopioi valittu teksti Cmd+C:llä ja liitä se Claude Codeen.";
-        try {
-          await navigator.clipboard.writeText(prompt.value);
-          status.textContent = "Kopioitu. Liitä se Claude Codeen.";
-        } catch {}
+        return lines.join("\\n");
       });
-    }
+      const prompt = document.getElementById("prompt");
+      prompt.value = blocks.join("\\n\\n");
+      prompt.rows = prompt.value.split("\\n").length + 1;
+      prompt.hidden = false;
+      prompt.select();
+      const status = document.getElementById("prompt-status");
+      status.textContent = "Kopioi valittu teksti Cmd+C:llä ja liitä se Claude Codeen.";
+      try {
+        await navigator.clipboard.writeText(prompt.value);
+        status.textContent = "Kopioitu. Liitä se Claude Codeen.";
+      } catch {}
+    });
     const questions = [...document.querySelectorAll(".question")];
     const keys = document.getElementById("keys");
     const header = document.querySelector("header");
@@ -413,8 +501,11 @@ public struct MeetingPage {
       questions.forEach((question, i) => question.classList.toggle("selected", i === selected));
       questions[selected].append(keys);
       keys.hidden = false;
+      setPart(partOf(questions[selected]));
       if (!scroll) return;
-      const top = selected === 0 ? questions[0].closest("section") : questions[selected];
+      // A first question shows its section's heading too.
+      const section = questions[selected].closest("section");
+      const top = section.querySelector(".question") === questions[selected] ? section : questions[selected];
       const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
       scrollTo({ top: top.getBoundingClientRect().top + scrollY - header.offsetHeight - 8, behavior: smooth ? "smooth" : "auto" });
     }
@@ -439,8 +530,8 @@ public struct MeetingPage {
     });
     document.addEventListener("focusout", () => keys?.classList.remove("typing", "away"));
     // Chrome's player keeps every key from the page while it has focus.
-    for (const type of ["play", "pause", "seeked", "volumechange", "ratechange"]) audio?.addEventListener(type, () => audio.blur());
-    function toggle() { if (audio.paused) audio.play(); else audio.pause(); }
+    for (const part of parts) for (const type of ["play", "pause", "seeked", "volumechange", "ratechange"]) part.audio?.addEventListener(type, () => part.audio.blur());
+    function toggle(audio) { if (audio.paused) audio.play(); else audio.pause(); }
     function playNext(clips) { if (clips.length) play(clips[(clips.indexOf(clip) + 1) % clips.length]); }
     function nextClip() { playNext([...(questions[selected]?.querySelectorAll("a.clip") ?? [])]); }
     // A question that names no quoted line's speaker asks about every line it quotes.
@@ -450,8 +541,9 @@ public struct MeetingPage {
     }
     document.addEventListener("keydown", event => {
       // Ctrl, since a plain key types into the answer: Firefox itself has only Ctrl+M and Ctrl+Tab.
+      const audio = (shown ?? parts[0]).audio;
       if (audio && event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey && ["p", "l"].includes(event.key)) {
-        if (!event.repeat) ({ p: toggle, l: askedClip })[event.key]();
+        if (!event.repeat) ({ p: () => toggle(audio), l: askedClip })[event.key]();
         event.preventDefault();
         return;
       }
@@ -463,7 +555,7 @@ public struct MeetingPage {
           event.preventDefault();
         } else if (event.key === "Enter" && field.matches("textarea.answer")) {
           event.preventDefault();
-          audio?.pause();
+          for (const part of parts) part.audio?.pause();
           stopAt = null;
           const index = questions.indexOf(field.closest(".question"));
           if (event.shiftKey) {
@@ -480,11 +572,14 @@ public struct MeetingPage {
         }
       }
     });
-    const unanswered = questions.findIndex(question => {
-      const field = question.querySelector("textarea.answer");
-      return !field.value.trim() && !accepted(field);
-    });
-    select(unanswered < 0 ? 0 : unanswered, unanswered > 0 && !location.hash);
-    if (!location.hash) answer(true);
+    function start() {
+      const unanswered = questions.findIndex(question => {
+        const field = question.querySelector("textarea.answer");
+        return !field.value.trim() && !accepted(field);
+      });
+      select(unanswered < 0 ? 0 : unanswered, unanswered > 0 && !location.hash);
+      if (!location.hash) answer(true);
+    }
+    start();
     """
 }
