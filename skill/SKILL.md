@@ -448,9 +448,14 @@ bold, puts the reading it recommends so that yes keeps it, and gives Whisper's w
 around it or a hearing give one, else the mark's removal, as `**Ville Suvilaakso** 00:48:51:
 poistetaanko [epäselvä] kohdasta "tässä VPN-[epäselvä]"? Whisper kuuli "tässä VPN-pälin purkissa"`,
 and never whether to leave it unclear: "älä koskaan jätä mitään epäselvää. poista epäselvä pois.
-lause on järkevä", the user answered such a question on 5.12.2026. In step 5 a yes takes the `[?]`
-off or the `[epäselvä]` out, words given replace the passage, and the minutes change where their
-meaning did.
+lause on järkevä", the user answered such a question on 5.12.2026. An `[epäselvä]` whose sentence
+reads as Finnish without it is taken out with no question, with a comma or a doubled word it leaves,
+as `Tai, [epäselvä], onko se selainkohtaiset asetukset?` becomes `Tai onko se selainkohtaiset
+asetukset?`, and one whose sentence then lacks a word, as `sellaisen sisäisen [epäselvä].`, is
+asked: on 5.12.2026, when 47 of 115 open questions only asked to remove a mark, the user answered
+"Yes, remove them" to whether to remove those without asking. In step 5 a yes takes the `[?]` off or
+the `[epäselvä]` out, words given replace the passage, and the minutes change where their meaning
+did.
 
 ## korjattu.md
 
