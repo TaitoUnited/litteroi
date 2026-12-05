@@ -277,9 +277,12 @@
   against "Herran katsomassa", played from its time with no end, on to the end of the meeting, so it
   plays the lines that start in its second or the one before, at most 10 s, and 8 s when there is no
   such line. A pause over 3 s between two of a clip's words ends it before the pause, since Whisper
-  put "Huomenta." 16 s after the rest of its line. A clip under 3 s, such as a lone "Joo.", plays
-  1.5 s more on each side. The user answered "ihan mahdottoman liian pitka kohta", "liian pitka
-  leike" and "liian lyhyt leike" to such clips on 5.12.2026. The header counts the answered
+  put "Huomenta." 16 s after the rest of its line. A clip under 6 s, such as a lone "Joo.", plays as
+  much more on each side as makes it 6 s, since 1.5 s on each side was still "liian lyhyt leike".
+  Each clause of a quote is matched on its own and one Whisper heard otherwise is passed over, since
+  a quote whose second clause Whisper heard otherwise matched nothing and played its line's first 10
+  s, where the asked words were not. The user answered "ihan mahdottoman liian pitka kohta", "liian
+  pitka leike" and "liian lyhyt leike" to such clips on 5.12.2026. The header counts the answered
   questions, as "Vastattu 12 / 86", after the user asked the same day for "some sort of progress
   indicator here on how many things i still ahve to answer".
 - Every `litteroi-cli page` run also writes `~/Litteroi/vastattavat.html`, the questions of every

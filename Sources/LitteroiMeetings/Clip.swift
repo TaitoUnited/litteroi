@@ -9,11 +9,12 @@ struct Clip: Equatable {
     /// The line's speaker is the one its question asks about.
     var asked = false
 
-    /// A clip under 3 s, such as a lone "Joo.", plays 1.5 s more on each side: one that short was
-    /// too short to tell whether anyone spoke.
+    /// A clip under 6 s, such as a lone "Joo.", plays as much more on each side as makes it 6 s:
+    /// with 1.5 s on each side a word was still too short to make out.
     var audible: Clip {
-        guard let end, end - start < 3 else { return self }
-        return Clip(start: max(0, start - 1.5), end: end + 1.5, asked: asked)
+        guard let end, end - start < 6 else { return self }
+        let more = (6 - (end - start)) / 2
+        return Clip(start: max(0, start - more), end: end + more, asked: asked)
     }
 }
 
@@ -50,7 +51,8 @@ public struct TimedLine: Decodable, Sendable {
 
     /// Where `quote` is said on the line that starts at `second`: the line as the corrected
     /// transcript words it, cut to its parts that matter with `...`. Whisper's words differ from
-    /// the corrected ones, so each part is matched to the stretch of words most like it, in order.
+    /// the corrected ones, so each clause is matched to the stretch of words most like it, in
+    /// order, and one Whisper heard otherwise is passed over.
     static func clip(of quote: String, at second: Int, in lines: [TimedLine]) -> Clip {
         let found = lines.filter { Int($0.start) == second }
             .compactMap { $0.clip(of: quote) }
@@ -74,7 +76,8 @@ public struct TimedLine: Decodable, Sendable {
         // A word such as "AWS-tunnuksista" is two tokens of one word.
         let heard = words.indices.flatMap { index in Self.tokens(words[index].text).map { (token: $0, word: index) } }
         let parts = quote.replacing("…", with: "...").replacing(#/\[[^\]]*\]/#, with: " ")
-            .split(separator: "...").map { Self.tokens(String($0)) }.filter { !$0.isEmpty }
+            .split(separator: "...").flatMap { $0.split { ".,;:!?".contains($0) } }
+            .map { Self.tokens(String($0)) }.filter { !$0.isEmpty }
         var from = 0
         var first: Int?
         var last: Int?

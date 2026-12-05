@@ -356,13 +356,17 @@ private func sine(_ format: AVAudioFormat, seconds: Double, amplitude: Float = 0
     ])
     #expect(late.clip(of: "Oh, wow. Mennään sinne. Huomenta.")?.clip == Clip(start: 93.7, end: 94.9))
     let heardOtherwise = [
-        TimedLine(start: 76.7, end: 79.5, words: [.init(start: 76.7, end: 79.5, text: "Siis mä venasin katsomassa sitä viestintää.")]),
-        TimedLine(start: 77.8, end: 80.1, words: [.init(start: 77.8, end: 80.1, text: "Herran katsomassa.")]),
+        TimedLine(start: 76.5, end: 79.5, words: [.init(start: 76.5, end: 79.5, text: "Siis mä venasin katsomassa sitä viestintää.")]),
+        TimedLine(start: 77.5, end: 80, words: [.init(start: 77.5, end: 80, text: "Herran katsomassa.")]),
     ]
-    #expect(TimedLine.clip(of: "Hoidatteko te, Taito?", at: 77, in: heardOtherwise) == Clip(start: 76.7, end: 80.1))
+    #expect(TimedLine.clip(of: "Hoidatteko te, Taito?", at: 77, in: heardOtherwise) == Clip(start: 75.25, end: 81.25))
     #expect(TimedLine.clip(of: "Joo.", at: 300, in: []) == Clip(start: 300, end: 308))
     let joo = [TimedLine(start: 198.5, end: 199.5, words: [.init(start: 198.5, end: 199.5, text: "Joo,")])]
-    #expect(TimedLine.clip(of: "Joo.", at: 198, in: joo) == Clip(start: 197, end: 201))
+    #expect(TimedLine.clip(of: "Joo.", at: 198, in: joo) == Clip(start: 196, end: 202))
+    let jan = TimedLine(start: 0, end: 10, words: ["Vanhassa", "managerissa", "on", "minuuttiin", "vaille", "puolta,", "jota", "jos", "sinulla", "on", "se", "kellonaika", "-vyöhykeongelma,", "niin"].enumerated().map {
+        TimedLine.Word(start: Double($0.offset) * 0.5, end: Double($0.offset) * 0.5 + 0.4, text: $0.element)
+    })
+    #expect(jan.clip(of: "...Vanhassa Managerissa on minuuttia vaille puoli [?], ja kun siinä oli se aikavyöhykeongelma,")?.clip == Clip(start: 0, end: 6.4))
 }
 
 @Test func countsTheAnsweredQuestionsInTheHeader() {
