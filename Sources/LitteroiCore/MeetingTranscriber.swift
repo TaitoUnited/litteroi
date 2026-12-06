@@ -4,7 +4,8 @@ import WhisperKit
 
 /// Transcribes a meeting in Finnish or English. With a call track, the mic track is the user's
 /// own voice and only the call track is split by speaker; without one, or when the meeting was
-/// held in one room beside a call, the mic track is split instead.
+/// held in one room beside a call, the mic track is split instead. When the room was on the call
+/// through another device, the call track holds everyone and the mic track is left out.
 public struct MeetingTranscriber {
     public static let whisperModel = "openai_whisper-large-v3"
 
@@ -58,6 +59,16 @@ public struct MeetingTranscriber {
         }
         if let mismatch = Self.lengthWarning(mic: micAudio.count, call: callAudio.count, span: span) {
             warning(mismatch)
+        }
+
+        let roomOnCall = RoomOnCall(mic: micAudio, call: callAudio)
+        if roomOnCall.found {
+            warning(roomOnCall.note)
+            progress("Erotellaan puhujat")
+            let speakers = try await diarized(callAudio)
+            let chunks = try await chunked(callAudio, at: Self.turnStarts(of: speakers), with: whisper)
+            let (results, language) = try await transcribed([("Litteroidaan puhelu", chunks)], with: whisper, progress: progress)
+            return Transcript(utterances: Self.labelled(results[0], by: speakers, in: language), roomOnCall: roomOnCall.note)
         }
 
         progress("Poistetaan puhelun kaiku mikrofonista")

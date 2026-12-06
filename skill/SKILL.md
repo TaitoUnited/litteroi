@@ -57,6 +57,9 @@ The tool is `~/Applications/Litteroi.app/Contents/MacOS/litteroi-cli`.
 
    A `Varoitus` line that starts `Huonepalaveri` means the meeting was held in one room beside a
    call, as "Asking who spoke" says: name the meeting in the reply as one.
+   One that starts `Huone puhelussa` means the room was on the call through another device and the
+   transcript holds the call track alone, as "Asking who spoke" says too: name the meeting in the
+   reply as one.
 
    A `Varoitus` line about the tracks' lengths names the track that is off, against how long the
    recording ran by the clock. A call track recorded at the wrong rate makes the call side likely
@@ -272,6 +275,16 @@ line, and no question asks about them. "mitä toi ees tarkoittaa? siellä ne oli
 puhuneet", the user answered on 5.12.2026 to whether two such people should be left out of the
 speakers.
 
+A `transcript.md` whose first line under the title starts `Huone puhelussa:` is of a meeting whose
+room was on the call through another device, such as a speakerphone on a colleague's computer,
+while the user's Mac was in the same call, as on 3.12.2026. The call track then held the room's
+voices too, a moment after the mic heard them, so the tool left the mic track out: every label is a
+voice on the call track, someone in the room or someone at the far end, and none carries the user's
+name, so ask which label is the user. The line itself stays out of `korjattu.md`, and the minutes
+say under `Puhujat` that the room was in the call through one device and that the transcript is the
+call's sound alone, so what was said in the room while that device was muted, or before it joined,
+is missing.
+
 When the mic track holds no speech, or only what Whisper makes of silence, such as `you`, check
 the track before any reply or the minutes say why. A stretch in which every sample of `mic.caf`
 is zero means Litteroi got no sound from the Mac's mic at all, since a live mic never gives exact
@@ -388,6 +401,9 @@ with:
   people, so every label had its owner's tile at 100 %. A question there gives no tile as a guess
   or as what a guess rests on; only a tile of someone who was not in the room counts, for a voice
   that came through the call.
+- In a meeting whose `transcript.md` starts with a `Huone puhelussa:` line, everyone in the room
+  spoke through the tile of the device that carried the room. That tile tells the room from the
+  far end, and no one in the room from another.
 - The file knows only the time Meet's tiles were on the screen, which the shown seconds show:
   while the user looked at another window there is nothing, and a tile whose name is hidden or cut
   short is left out. Teams, Signal and other call apps are not read, so for those, and for a label

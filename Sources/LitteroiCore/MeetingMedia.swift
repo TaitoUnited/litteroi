@@ -42,9 +42,11 @@ public enum MeetingMedia {
         return Levelling.limited(vDSP.add(padded(mic), padded(call)))
     }
 
-    /// When the lines that come from the mic track were said: the user's own beside a call, and
-    /// every line without one or in a room meeting, as `MeetingTranscriber` splits them.
+    /// When the lines that come from the mic track were said: the user's own beside a call, every
+    /// line without one or in a room meeting, and none when the room was on the call, as
+    /// `MeetingTranscriber` splits them.
     static func micSpeech(of transcript: Transcript, call: [Float]?) -> [(start: Float, end: Float)] {
+        guard transcript.roomOnCall == nil else { return [] }
         let beside = transcript.room == nil && call.map { MeetingTranscriber.hasSound($0) } == true
         return transcript.utterances.filter { !beside || SpeakerLabels.own.contains($0.speaker) }.flatMap { utterance in
             utterance.words?.map { (start: $0.start, end: $0.end) } ?? [(start: utterance.start, end: utterance.end)]

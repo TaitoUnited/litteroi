@@ -95,6 +95,39 @@
   the voice the minutes had named as the user's, 36 and 29 under the two colleagues' labels, 2
   under a fourth label and 1 unknown. The numbers of this and of the page's audio are in
   `~/Downloads/litteroi-test-audio/results/room-23-nov/results.txt`.
+- A room can also be on the call through another device, such as a speakerphone on a colleague's
+  computer, while the user's Mac is in the same call. The call track then holds the room after the
+  network delay, and the far end, and the mic holds the room a second time and the far end as the
+  room's speaker played it. The check-in of 3.12.2026, 7 minutes recorded that way, came out as 73
+  lines, 31 of them the mic's under the user's name, among them garbled copies of what a call
+  speaker's line said a second later. The user chose that such a meeting is transcribed from the
+  call track alone, with the mic left out: "a, call sound only", on 6.12.2026.
+- The Mac cannot see a device on another computer, so `litteroi-cli` looks for the room coming
+  back. It compares the two tracks' levels, 20 ms at a time, in blocks of 30 s: a block returns the
+  room when its levels correlate best, and by 0.4 or more, with the call 0.1 s to 2 s after the
+  mic. A call app never returns a voice to the Mac it came from, so at a desk the tracks share only
+  what the Mac's speakers played, the mic after the call, and with headphones nothing. On 3.12.2026
+  7 of the 13 blocks returned the room, by 0.40 to 0.84 and 0.34 s to 0.5 s late, and 4 held what
+  the call played, the mic about 0.22 s after it. Of the 299 blocks of the four other calls whose
+  audio was on the Mac on 6.12.2026, none correlated by more than 0.28 that way. The mic is left
+  out when a fifth of the blocks return the room, two at least, and the call holds sound for 70 %
+  of the mic's speech, its 100 ms within 15 dB of its loudest: 88 % on 3.12.2026, and 15 % to 18 %
+  in the three other calls where the user spoke, whose own voice is on the mic alone. In mixes of
+  those tracks, that second test kept the mic for a colleague at the next desk in the same call and
+  for a room whose device was muted for half of the meeting. The transcript then says
+  `Huone puhelussa` under its title, and in `roomOnCall` of `transcript.json`, with those figures.
+  Every label is a voice on the call track and none carries the user's name.
+- A speakerphone plugged into the user's own Mac is the Mac's microphone: the call track holds none
+  of the room, no block returns it, and the meeting stays a call with the mic under the user's
+  name. What is said in the room before the other device joins, or while it is muted, is on the mic
+  alone and goes with it. One recording is all the evidence. A call on the Mac's speakers was
+  tested only as mixes of other meetings' tracks, in which no block returned the room. With the
+  mic track cut 0.3 s short at its start in such a mix, the echo read as the room, and the second
+  test kept the mic where the user spoke; the app starts the mic before the call track, which
+  puts an echo later still. A far end whose speakers send the user's voice back through a whole
+  call, 20 dB down in a mix, read as the room, and a call track that started 0.4 s late against
+  the mic put the room of 3.12.2026 on the echo's side, where the mic stays in. The figures are in
+  `~/Downloads/litteroi-test-audio/results/room-on-call/results.txt`.
 
 ## Finishing with Claude
 
