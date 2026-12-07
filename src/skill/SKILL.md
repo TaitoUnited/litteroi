@@ -609,6 +609,12 @@ note that a machine transcribed the recording and Claude corrected it for readin
 `muistio.md`. Read it and look at every page before the reply hands it
 over.
 
+`~/Downloads/litteroi/` holds only the PDFs that a step of the reply still has the user post.
+Before each reply, every other PDF there, one the channel shows posted, one of a meeting whose
+share the user declined, or one no step hands over any more, moves to
+`~/.claude/drafts/litteroi/shared-pdfs/`: "also dont leave old transscriptions in download
+litteroi kansio", the user wrote on 7.12.2026, when 16 PDFs from 5.11. on were still there.
+
 The PDF shows the screen where the meeting talks about a feature, such as a view of the app, a
 bug or a design, while the screen showed it: "pdf should include private screenshots if some
 feature is talked about in the future and now", the user said on 30.11.2026. Before writing the
