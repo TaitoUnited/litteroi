@@ -45,6 +45,20 @@ import WhisperKit
     #expect(MeetingTranscriber.turnStarts(of: []) == [])
 }
 
+@Test func sortsTheLinesByStartBeforeJoiningASpeakersNeighbouringLines() {
+    let lines = [
+        Utterance(speaker: "Puhuja 1", start: 184, end: 185, text: "Hyvä."),
+        Utterance(speaker: "Puhuja 3", start: 217, end: 218, text: "Sitten rivi 19."),
+        Utterance(speaker: "Tuntematon", start: 198, end: 199, text: "Joo,"),
+        Utterance(speaker: "Puhuja 3", start: 201, end: 215, text: "kyse varmaan on."),
+    ]
+    #expect(MeetingTranscriber.inTimeOrder(lines) == [
+        Utterance(speaker: "Puhuja 1", start: 184, end: 185, text: "Hyvä."),
+        Utterance(speaker: "Tuntematon", start: 198, end: 199, text: "Joo,"),
+        Utterance(speaker: "Puhuja 3", start: 201, end: 218, text: "kyse varmaan on. Sitten rivi 19."),
+    ])
+}
+
 @Test func keepsAWindowInTheOtherLanguageOnlyWhenWhisperCouldTell() {
     #expect(!MeetingTranscriber.needsAnotherPass("en", seconds: 20, in: .fi))
     #expect(!MeetingTranscriber.needsAnotherPass("fi", seconds: 2, in: .fi))

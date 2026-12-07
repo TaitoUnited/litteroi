@@ -68,7 +68,7 @@ public struct MeetingTranscriber {
             let speakers = try await diarized(callAudio)
             let chunks = try await chunked(callAudio, at: Self.turnStarts(of: speakers), with: whisper)
             let (results, language) = try await transcribed([("Litteroidaan puhelu", chunks)], with: whisper, progress: progress)
-            return Transcript(utterances: Self.labelled(results[0], by: speakers, in: language), roomOnCall: roomOnCall.note)
+            return Transcript(utterances: Self.inTimeOrder(Self.labelled(results[0], by: speakers, in: language)), roomOnCall: roomOnCall.note)
         }
 
         progress("Poistetaan puhelun kaiku mikrofonista")
@@ -86,7 +86,7 @@ public struct MeetingTranscriber {
         let pieces = SpeakerLabels.ownPieces(from: results[0], in: language)
         let theirs = SpeakerLabels.split(Self.labelled(results[1], by: speakers, in: language), at: pieces.map(\.start))
         let mine = SpeakerLabels.split(EchoCanceller.droppingEcho(pieces, heardIn: theirs), at: theirs.map(\.start))
-        return Transcript(utterances: SpeakerLabels.merged((mine + theirs).sorted { $0.start < $1.start }))
+        return Transcript(utterances: Self.inTimeOrder(mine + theirs))
     }
 
     /// The word times of a transcript made before they were kept: transcribes the recording again
@@ -161,6 +161,12 @@ public struct MeetingTranscriber {
             guard next.speaker != previous.speaker else { return nil }
             return next.start > previous.end ? (previous.end + next.start) / 2 : next.start
         }
+    }
+
+    /// Whisper can time a short piece of a chunk after the next chunk starts, so the lines are
+    /// sorted before a speaker's neighbouring lines are joined.
+    static func inTimeOrder(_ utterances: [Utterance]) -> [Utterance] {
+        SpeakerLabels.merged(utterances.sorted { $0.start < $1.start })
     }
 
     static func turnStarts(of diarization: DiarizationResult) -> [Float] {
