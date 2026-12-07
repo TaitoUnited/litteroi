@@ -368,7 +368,7 @@ public struct MeetingPage {
       clip?.closest("li").classList.remove("playing");
       clip = link.classList.contains("clip") ? link : undefined;
       clip?.closest("li").classList.add("playing");
-      stopAt = clip?.dataset.end ? Number(clip.dataset.end) + 0.5 : null;
+      stopAt = clip?.dataset.end ? Number(clip.dataset.end) + 1.5 : null;
       seek(part, Number(link.dataset.t), true);
     }
     document.addEventListener("click", event => {

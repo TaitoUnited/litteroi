@@ -18,16 +18,27 @@
   through a Core Audio process tap (macOS 14.2+, `NSAudioCaptureUsageDescription`, "system audio
   recording" permission). A tap on call apps alone would miss a browser call whose audio process
   starts after the recording. A call track with under 10 s of sound is dropped as no call.
+- The call track writes each cycle of the tap where its host time falls on the mic track's clock,
+  with silence for a gap, as the mic track does. Until 7.12.2026 it wrote the cycles one after
+  another: it started when the tap's first cycle came, after the mic, and lost the cycles skipped
+  while a device changed format. Of nine calls with both tracks still on the Mac that day, the call
+  track was 0.04 s to 3.2 s shorter than the mic in six, 0.09 s longer in one, 10.9 s shorter on
+  7.12. and 30.9 s on 19.11., and its words came seconds early beside the mic's: in the 3.12. call
+  whose call track was 3.2 s short, the user's "Eihän silleen. Joo." fell in the middle of the
+  sentence it answered, and the user wrote "wtf äänet ei kyl oo nyt oikeessa järkässä tässä".
 - The call track is read at the aggregate device's sample rate, not the rate the tap reports.
   AirPods in their call profile run at 24 kHz while the tap reports 48 kHz, so Signal calls
   recorded before 10.11.2026 play at double speed. `litteroi-cli transcribe` warns when a call
   track's length differs from its mic track's by over 10 s and over 10 %.
 - When the screens are recorded, every display is, one video each, so what was shown in a meeting
-  can be looked up later: ScreenCaptureKit, H.265, up to 2 frames a second and at most 1920 points
+  can be looked up later: ScreenCaptureKit, H.265, up to 10 frames a second and at most 1920 points
   wide. ScreenCaptureKit sends a frame only when the screen changes, so a slide left up costs next
   to nothing, and the last frame lasts until the recording stops. It needs the screen recording
   permission, which the first recording asks for; without it the audio is still recorded and the
   window says why the screens are not.
+  Until 7.12.2026 it was 2 frames a second, which timed a tile's level meter to half a second, and
+  the user wrote "the screen recording is still pretty bad framerate and i think its doing you ill
+  effects. should we up that?". A 41-minute call took 108 MB at 2 frames a second.
 - A recording takes the screens too, every display, also while an external display is connected,
   as the user asked on 19.11.2026: "next time capture always screen even though im on second
   monitor as well". This reverses the rule of 9.11.2026, under which a recording took only the
@@ -175,10 +186,11 @@
   is no outline, and an outlined tile with no name to read is left out. Finding the lines took 6 s
   for a 24-minute video and reading the name in each frame 135 s more, so a name is read again
   only when the white pixels where it stood change, which brought the whole to 5 s.
-- The recorder writes a frame whenever the screen changes, up to 2 a second, and the outline coming
-  and going is such a change, so an outline is timed to half a second. It follows the sound: taken
-  as 0, 0.5, 1, 1.5 and 2 s late, the first version of the reading named another person than the
-  minutes on 20, 15, 11, 13 and 17 lines, so the tool takes it as 1 s late. Checked again on
+- The recorder wrote a frame whenever the screen changed, up to 2 a second until 7.12.2026, and
+  the outline coming and going is such a change, so an outline was timed to half a second. It
+  follows the sound: taken as 0, 0.5, 1, 1.5 and 2 s late, the first version of the reading named
+  another person than the minutes on 20, 15, 11, 13 and 17 lines, so the tool takes it as 1 s
+  late. Checked again on
   4.12.2026 on the four Meet calls whose videos were still on the Mac, two of them held in one room:
   the share of speech whose tile was outlined that much later moved by at most 6 points between 0.5
   and 2.5 s in each, so 1 s stays. The outline started a median of 1.8 s after a voice did over 48
@@ -204,10 +216,11 @@
   read counts as a tile, and not one that lies inside another of the same frame: in the 30.11. call
   a light box in a camera picture took its tile's place, and in a line that the tile's outline
   covered for 21 s its meter had a name for 3 s.
-- A tile with a meter counts while its bars show, taken as 0.25 s late: up to half a second passes
-  between two frames, and 0.25 s and 0.5 s scored within a point of each other. Its outline is left
-  out when its meter showed sound during the outline or in the 7 s before it. A tile with no meter,
-  as the user's own, counts by its outline, 1 s late as before. The bars show for about half of the
+- A tile with a meter counts while its bars show, taken as 0.25 s late: up to half a second passed
+  between two frames at 2 a second, and 0.25 s and 0.5 s scored within a point of each other. Its
+  outline is left out when its meter showed sound during the outline or in the 7 s before it. A
+  tile with no meter, as the user's own, counts by its outline, 1 s late as before. The bars show
+  for about half of the
   time a voice speaks, so a tile is shown for less of the speech than its outline was.
 - The change was measured on those four calls as the delay was checked on 4.12.2026: the tool ran
   on copies whose transcript held one line per quarter second in which the voices of one tile
@@ -305,8 +318,12 @@
   selected question lists these keys and no others: the keys for outside a field, `j`, `k`, space,
   `l`, `n` and `c`, are gone with their hints, `Shift+Enter` makes no new line, and `Esc`
   still takes the cursor out but is not listed, all as the user asked on 12.11.2026.
-- A quoted line under a question plays from its quoted part and stops half a second after it, which
-  the user picked over playing on. A line carries the time its utterance starts, and an utterance
+- A quoted line under a question plays from its quoted part and stops a second and a half after it,
+  half a second until 7.12.2026, which the user had picked over playing on. That day six clips of
+  three meetings still ended too soon, "liian lyhyt klippi lopusta" three times and "liian
+  lyhyt leike lopusta" once: Whisper's last word in a stretch ends early or drops the words after
+  it, as "tää kyseinen" was heard again with "äänikäynti" after it. A line carries the time its
+  utterance starts, and an utterance
   ran for minutes, so the quoted words came long after a click. Whisper already timed each word, so
   `transcript.json` keeps them per utterance, and the page matches each quoted part, in the
   corrected transcript's words, to the stretch of Whisper's words most like it. A quote that ends

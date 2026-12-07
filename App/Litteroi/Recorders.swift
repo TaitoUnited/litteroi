@@ -21,7 +21,7 @@ final class MicRecorder: @unchecked Sendable {
     private var lastAttempt: TimeInterval = 0
     private var silentSince: TimeInterval?
     private var loggedFailure = false
-    private var startHostTime: UInt64 = 0
+    private(set) var startHostTime: UInt64 = 0
     /// The tap and the watchdog both write to the track.
     private let writing = NSLock()
     /// The second of the track the latest buffer ends at.
@@ -143,8 +143,13 @@ final class MicRecorder: @unchecked Sendable {
 /// not at the rate the tap reports: AirPods in their call profile run at 24 kHz while the tap
 /// still reports 48 kHz, and a Signal call read at the tap's rate played at double speed. The
 /// rate changes again when the headset switches back to music as the call lets go of the mic.
+/// Each cycle goes where its host time falls on the mic track's clock, after silence for a gap.
+/// Written one after another, the call track started late and lost the cycles skipped while a
+/// device changed: it was 3.2 s shorter than the mic track on 3.12.2026 and 10.9 s on 7.12.2026,
+/// and its words came early by about as much beside the mic's.
 final class SystemAudioRecorder {
     let writer: TrackWriter
+    private let startHostTime: UInt64
     private let queue = DispatchQueue(label: "fi.taitounited.litteroi.system-audio", qos: .userInitiated)
     private var tapID = AudioObjectID(kAudioObjectUnknown)
     private var aggregateID = AudioObjectID(kAudioObjectUnknown)
@@ -153,8 +158,14 @@ final class SystemAudioRecorder {
     private var format: AVAudioFormat?
     private var formatListener: AudioObjectPropertyListenerBlock?
 
-    init(url: URL) throws {
+    /// `startHostTime` is the mic track's first second.
+    init(url: URL, startHostTime: UInt64) throws {
         writer = try TrackWriter(url: url)
+        self.startHostTime = startHostTime
+    }
+
+    private func second(atHostTime hostTime: UInt64) -> TimeInterval {
+        AVAudioTime.seconds(forHostTime: hostTime) - AVAudioTime.seconds(forHostTime: startHostTime)
     }
 
     func start() throws {
@@ -193,9 +204,10 @@ final class SystemAudioRecorder {
         try CoreAudio.check(AudioObjectAddPropertyListenerBlock(aggregateID, &sampleRate, queue, listener), "AddPropertyListener")
         formatListener = listener
 
-        try CoreAudio.check(AudioDeviceCreateIOProcIDWithBlock(&procID, aggregateID, queue) { [weak self] _, input, _, _, _ in
+        try CoreAudio.check(AudioDeviceCreateIOProcIDWithBlock(&procID, aggregateID, queue) { [weak self] _, input, time, _, _ in
             guard let self, let format = self.format else { return }
-            try? self.writer.append(input, format: format)
+            let second = time.pointee.mFlags.contains(.hostTimeValid) ? self.second(atHostTime: time.pointee.mHostTime) : nil
+            try? self.writer.append(input, format: format, at: second)
         }, "AudioDeviceCreateIOProcIDWithBlock")
         try CoreAudio.check(AudioDeviceStart(aggregateID, procID), "AudioDeviceStart")
     }
@@ -261,8 +273,9 @@ final class ScreenRecorder {
     }
 }
 
-/// H.265 at up to 2 frames a second and at most 1920 points wide, enough for slides and shared
-/// documents. ScreenCaptureKit sends a frame only when the screen changes.
+/// H.265 at up to 10 frames a second and at most 1920 points wide. ScreenCaptureKit sends a frame
+/// only when the screen changes. At 2 frames a second, up to 7.12.2026, a tile's level meter was
+/// timed to half a second, and the user found the video choppy.
 private final class DisplayRecorder: NSObject, SCStreamOutput {
     private let stream: SCStream
     private let writer: ScreenWriter
@@ -275,7 +288,7 @@ private final class DisplayRecorder: NSObject, SCStreamOutput {
         let width = min(display.width, 1920)
         configuration.width = width / 2 * 2
         configuration.height = display.height * width / display.width / 2 * 2
-        configuration.minimumFrameInterval = CMTime(value: 1, timescale: 2)
+        configuration.minimumFrameInterval = CMTime(value: 1, timescale: 10)
         configuration.pixelFormat = kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange
         configuration.showsCursor = true
         stream = SCStream(filter: SCContentFilter(display: display, excludingWindows: []), configuration: configuration, delegate: nil)

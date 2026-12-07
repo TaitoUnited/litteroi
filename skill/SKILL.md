@@ -160,15 +160,17 @@ end of the sentence, or to a clause end when the sentence would play over about 
 end it with that punctuation. A quote cut midway or ending in `[epäselvä]` plays on to where
 Whisper's punctuation ends the sentence, at most five seconds on, else to the last clause end
 within them, words the quote does not show. Quoted last words that Whisper heard otherwise play as
-many words more, every clip plays half a second more, and an `[epäselvä]` that opens the quote
+many words more, every clip plays a second and a half more, and an `[epäselvä]` that opens the quote
 plays from the start of its clause. The user asked for these: "18 does not cover enough time at
 the end for me to figure out what the word could be" on 1.12.2026, of a quote that ended
 `VPN-[epäselvä]`, then "the audio cut after omaan" and "again the audio cut after mahdollisia" on
 2.12.2026, of quotes that stopped at their last word Whisper had heard alike, "liian lyhyt pätkä
 taas lopusta" the same day, of `käytettävämmän [epäselvä]`, whose clip stopped at the comma after
 the unclear word, and "liian lyhyt pätkä 1. kohtaan tekstin puolesta" on 3.12.2026, once that clip
-played the rest of the sentence and its quote did not show it. A transcript from before 10.11.2026
-has no word times and its quoted lines play from the line's start; this adds them, at about 20
+played the rest of the sentence and its quote did not show it. On 7.12.2026 six clips of three
+meetings still ended too soon, "liian lyhyt klippi lopusta" three times and "liian lyhyt leike
+lopusta" once, when every clip played half a second more. A transcript from before 10.11.2026 has
+no word times and its quoted lines play from the line's start; this adds them, at about 20
 minutes per hour of audio:
 
 ```bash
@@ -457,6 +459,13 @@ is written, this lists each mark no question names the time of, and it must list
 python3 -I ~/.claude/skills/litteroi/relisten.py --check ~/Litteroi/<meeting>
 ```
 
+A quote about a mark shows the sentence the mark stands in from its start, or at least the eight
+words before the mark when the sentence starts further back, and keeps to 170 characters by
+cutting words after the mark first, so the user hears what leads up to it: on 7.12.2026 the user
+answered "ens kerralla tarviin lisää tekstiä tuohon että osaan katsoa onko oikein" to a quote
+`...[epäselvä], vaan miten tehdään.`, "sama issue tässä että kuunneltava teksti alkaa ..." to one
+that opened `...[epäselvä] loopin`, and "liian vähän tekstiä alusta" to a third.
+
 Each question asks about one mark, and its quote shows no other mark: it is cut with `...` before
 one, and the words it runs on to past its own mark leave out another question's mark: "its very hard
 to tell you which question im answering to", the user said on 2.12.2026, after answering "remove the
@@ -484,6 +493,10 @@ and the user's answers, and writes what the speaker most likely said. The user a
 a line that does not read as Finnish is a line they cannot use. `transcript.md` keeps Whisper's
 words, so nothing is lost.
 
+- An English word, phrase or sentence said in a Finnish line stays as it was said, in English,
+  and is never translated: "lead you on or anything. pidä englanti engalntinä älä käännä toleen",
+  the user answered on 7.12.2026 to a question that offered "Toivottavasti en ole johdatellut
+  sinua harhaan" where a hearing gave "I hope I didn't lead you on anything".
 - Keep the lines in their order, each with its timestamp, and never merge or split one. Leave out
   a line with nothing meaningful in it, as the user asked: what Whisper made up in a silence, such
   as "Kiitos kun katsoit videon!", "Amen" or "Thank you" on the user's own track, the words of

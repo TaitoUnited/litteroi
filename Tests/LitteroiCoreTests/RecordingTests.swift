@@ -138,6 +138,21 @@ private func sine(_ format: AVAudioFormat, seconds: Double, amplitude: Float = 0
     #expect(abs(audio.count - 16_000) < 400)
 }
 
+@Test func placesAnIOCycleAtItsTimeAfterSilence() throws {
+    let url = try temporaryFolder().appending(path: "call.caf")
+    let writer = try TrackWriter(url: url)
+    let format = AVAudioFormat(standardFormatWithSampleRate: 48_000, channels: 2)!
+    let cycle = sine(format, seconds: 0.5)
+    try withExtendedLifetime(cycle) {
+        try writer.append(cycle.audioBufferList, format: format, at: 1.5)
+    }
+    writer.close()
+    let audio = try AudioProcessor.loadAudioAsFloatArray(fromPath: url.path)
+    #expect(abs(audio.count - 32_000) < 400)
+    #expect(audio[..<23_000].allSatisfy { $0 == 0 })
+    #expect(audio[25_000...].contains { abs($0) > 0.4 })
+}
+
 @Test func readsAnIOCyclesMemoryOnlyUntilItsAppendReturns() throws {
     let url = try temporaryFolder().appending(path: "call.caf")
     let writer = try TrackWriter(url: url)

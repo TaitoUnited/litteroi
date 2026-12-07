@@ -150,9 +150,10 @@ public final class TrackWriter: @unchecked Sendable {
         return AVAudioFormat(streamDescription: &description)
     }
 
-    /// Appends what a Core Audio IO proc delivered in `format`. A buffer list laid out otherwise,
-    /// as while a device changes format, is skipped: read as `format`, it would run past its memory.
-    public func append(_ input: UnsafePointer<AudioBufferList>, format: AVAudioFormat) throws {
+    /// Appends what a Core Audio IO proc delivered in `format`, heard `second` seconds into the
+    /// track when the proc's time says so. A buffer list laid out otherwise, as while a device
+    /// changes format, is skipped: read as `format`, it would run past its memory.
+    public func append(_ input: UnsafePointer<AudioBufferList>, format: AVAudioFormat, at second: TimeInterval? = nil) throws {
         let buffers = UnsafeMutableAudioBufferListPointer(UnsafeMutablePointer(mutating: input))
         let channelsPerBuffer = format.isInterleaved ? format.channelCount : 1
         let bytesPerFrame = format.streamDescription.pointee.mBytesPerFrame
@@ -161,6 +162,7 @@ public final class TrackWriter: @unchecked Sendable {
               buffers.allSatisfy({ $0.mData != nil && $0.mDataByteSize == size && $0.mNumberChannels == channelsPerBuffer }),
               let buffer = AVAudioPCMBuffer(pcmFormat: format, bufferListNoCopy: input, deallocator: nil)
         else { return }
+        if let second { try padSilence(until: second) }
         try append(buffer)
     }
 

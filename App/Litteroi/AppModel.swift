@@ -61,7 +61,7 @@ final class AppModel: ObservableObject {
             return
         }
         do {
-            let call = try SystemAudioRecorder(url: folder!.call)
+            let call = try SystemAudioRecorder(url: folder!.call, startHostTime: mic!.startHostTime)
             try call.start()
             self.call = call
         } catch {
