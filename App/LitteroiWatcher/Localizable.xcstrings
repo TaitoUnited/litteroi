@@ -41,26 +41,6 @@
         }
       }
     },
-    "Aina": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Always"
-          }
-        }
-      }
-    },
-    "Aina: litteroi jatkossa itsestään (%@)": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Always: transcribe on its own from now on (%@)"
-          }
-        }
-      }
-    },
     "Avaa Litteroi-kansio": {
       "localizations": {
         "en": {
@@ -101,42 +81,12 @@
         }
       }
     },
-    "Ei": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No"
-          }
-        }
-      }
-    },
-    "Ei nyt": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Not now"
-          }
-        }
-      }
-    },
     "Kirjoita litteroi Claude Codessa": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Type litteroi in Claude Code"
-          }
-        }
-      }
-    },
-    "Kuva": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Visual"
           }
         }
       }
@@ -171,42 +121,12 @@
         }
       }
     },
-    "Litteroidaan itsestään": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Transcribed on its own"
-          }
-        }
-      }
-    },
-    "Litteroidaanko?": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Transcribe?"
-          }
-        }
-      }
-    },
     "Lopeta ja tallenna": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Stop and save"
-          }
-        }
-      }
-    },
-    "Lopetetaanko litterointi?": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stop transcribing?"
           }
         }
       }
@@ -267,36 +187,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Meeting on (%@)"
-          }
-        }
-      }
-    },
-    "Palaveri päättyi (%@)": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Meeting ended (%@)"
-          }
-        }
-      }
-    },
-    "Poista %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Remove %@"
-          }
-        }
-      }
-    },
-    "Ääni": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Audio"
           }
         }
       }

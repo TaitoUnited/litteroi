@@ -4,8 +4,8 @@
 
 - A Mac app named Litteroi, so Spotlight finds it with "litteroi".
 - Opening it starts recording. Opened with Cmd+Space, it shows the small window (timer,
-  mic and call levels, Lopeta ja tallenna) and a Dock icon. Started by the watcher, from
-  Control-Option-T, V or A or the prompt, it shows neither, so the meeting stays in front, as the
+  mic and call levels, Lopeta ja tallenna) and a Dock icon. Started by the watcher, for a
+  call or from Control-Option-T, V or A, it shows neither, so the meeting stays in front, as the
   user asked: the app is an `LSUIElement` that takes the regular activation policy only while its
   window is open. The window opens anyway when a recorder fails, when the Mic Mode is not
   Standard, when the watcher is not running, and when Litteroi is opened again from Spotlight or
@@ -34,7 +34,7 @@
   audio while an external display was connected, and the AI Coffee of 18.11.2026 was recorded with
   no screen video. This holds for every start that names no mode: a call recorded on its own, Control-Option-T, the menu and Spotlight.
   Control-Option-V records the screens too and Control-Option-A only the audio, from the start or
-  midway, and the prompt's Ääni and Kuva pick one. macOS shows a purple item in the menu bar for
+  midway. macOS shows a purple item in the menu bar for
   as long as an app captures the screen, and no app can hide it. The user asked for both keys and
   for the switch midway. The watcher opens the app with `--video`, or switches a recording
   going on with a distributed notification, and each stretch of screen recording is its own
@@ -432,61 +432,31 @@
   Control-Option-H hides the icon, or shows it with nothing waiting, from then on until the next
   press, since the user asked for a key to hide and unhide it; the watcher keeps that choice in
   its defaults, so a restart keeps it too.
-- A call in an app or site of the auto list, `~/Litteroi/automaattiset.txt`, is recorded on its
-  own as soon as it starts, and the recording stops when the call ends, 30 s after the call app let
-  go of the mic, as the user asked on 9.11.2026: "it should always transcribe audio while on mic is
-  being used by a meeting". The watcher only offered to record at first, since the participants
-  have to be told first; telling them stays the user's part. The list holds a call app's name, such
-  as Teams or Signal, or a site's host, such as meet.google.com, one a line, so a browser on a
-  meeting site is recorded and the same browser taking the mic for dictation on another site is
-  not. The menu's Litteroidaan itsestään removes an entry, and the file can be edited by hand.
-- Any other call gets a small window at the top right that asks "Litteroidaanko?". A call whose app
-  or site is not on the list yet adds the line "Aina: litteroi jatkossa itsestään (<app or site>)"
-  and the button Aina, which adds it to the list and records, as the user asked: "if the url or app
-  is new it should ask add to auto transcribe". Ääni records the audio, Kuva the screens too, and
-  Ei dismisses it, each with its shortcut, Control-Option-L, A, V and N. Return takes Kuva while the
-  Mac's own display is the only one on and Ääni otherwise, never Aina, which changes the list for
-  good. A browser call whose site cannot be read gets the window without Aina, since adding the
-  whole browser would record every site. The prompts leave out the word record, as the user asked;
-  the T of Control-Option-T stands for transcribe, which the user picked over the L of Litteroi. The
-  window stays away when Litteroi is already recording, and closes when a recording starts, the call
-  ends, or Ei or Control-Option-N dismisses it. It was a notification at first, but the watcher's
-  notifications were denied on the first Mac it ran on, so a Meet call showed nothing, and every Mac
-  would need that permission; the window needs none.
-- A browser call's site is the host, without www., of the call's tab, read through the
-  Accessibility API when the call starts. Chrome, Edge, Brave, Arc and Safari give the URL of the
-  front window's tab as the window's document. Firefox builds its accessibility tree only while a
-  client has set `AXEnhancedUserInterface`, as VoiceOver does, so when a read finds nothing the
-  watcher sets it, reads again, which took about 0.5 s, and sets it back, after which Firefox drops
-  the tree again. No browser says which tab holds the mic, and Firefox gives the URL of the front
-  tab only, so on 16.11.2026 a Meet call whose prompt came while a GitHub tab was in front offered
-  Aina for github.com. Firefox does mark a tab that plays sound with a mute button before its
-  title, and a call plays the others' voices, so while a tab of any Firefox window plays sound, the
-  front tab is read only when it is one of them. Otherwise the prompt shows without Aina, and the
-  site is read again each time the front window's title changes, which costs no tree, then up to
-  five times more 10 s apart, since a call can be quiet for a moment, and only from a front tab
-  that plays sound. A site read that way records on its own when it is on the list, or adds Aina
-  to the prompt while it still shows. With no tab playing sound, as in Meet's waiting room, the
-  front tab is read as before. The rule follows Firefox's tab strip, so a browser whose tabs show
-  no such button keeps the front tab. AppleScript would need an Automation permission per browser and gives no URL
-  in Firefox, the default browser on the first Mac, and Firefox's profile folder, its session file
-  included, is closed to other apps. The watcher asks for the Accessibility permission the first
-  time a call starts in a browser, once.
+- Every call is recorded with every screen as soon as it starts, and the recording stops when the
+  call ends, 30 s after the call app let go of the mic, with no question either way, as the user
+  asked on 7.12.2026: "it should just start recording visually and stop automatically". A call is
+  an app that `CallDetector` lists, a call app or a browser, holding the mic for 6 s, so a browser
+  that takes the mic on any site is recorded too until the mic is free, and the skill asks to
+  trash a recording of a minute or less. Telling the others stays the user's part. From 9.11.2026
+  only a call in an app or site of an auto list, `~/Litteroi/automaattiset.txt`, was recorded on
+  its own, and any other call got a small window that asked "Litteroidaanko?" with Aina, which
+  added its app or site to the list, Ääni, Kuva and Ei. A browser call's site was read through the
+  Accessibility API, and Firefox gives the URL of its front tab only, so a call whose tab was
+  behind another got the window first even on a listed site. The list, the window and the
+  Accessibility read went with the change.
 - Control-Option-T starts a recording from any app, or stops the one going on, since Litteroi saves
-  when it quits. It is a Carbon hot key (`RegisterEventHotKey`), as are V, A and H, held by the
-  watcher, which runs all the time and needs no accessibility permission for them.
-  Control-Option-N is held only while a prompt shows, so other apps keep it the rest of the time.
+  when it quits, so it also ends a call's recording that should not be kept. The T stands for
+  transcribe, which the user picked over the L of Litteroi. It is a Carbon hot key
+  (`RegisterEventHotKey`), as are V, A and H, held by the watcher, which runs all the time and
+  needs no accessibility permission for them.
 - The keys use Control-Option, which the user chose to keep. Apple's guidelines prefer Command and
   avoid Control, but for shortcuts inside an app; these work while the call app is in front,
   where a Command shortcut may be that app's own, and none is among Apple's standard shortcuts.
   With VoiceOver on, they meet its commands, whose default modifier is Control-Option.
-- A recording the watcher opened during a call, from the prompt's Ääni or Kuva, the shortcut or its
-  menu, is for that call: once the call is quiet, the same window asks "Lopetetaanko litterointi?". Lopeta ja
-  tallenna or Control-Option-T stops and saves, Ei nyt or Control-Option-N keeps the recording
-  going, and the window closes again if the call app takes the mic back. The offer waited for the
-  call's end at first, and in the first test the user had stopped the recording by hand 10 s after
-  leaving the call, before the 30 s were up. A recording started any other way, such as from
-  Spotlight for an in-person meeting, gets no such offer and runs until the user stops it.
+- A recording the watcher opened during a call, on its own, from a shortcut or from its menu, is
+  for that call and stops when the call ends. Until 7.12.2026 one started from the window or a
+  shortcut asked "Lopetetaanko litterointi?" once the call was quiet instead. A recording started
+  any other way, such as from Spotlight for an in-person meeting, runs until the user stops it.
 
 ## Languages
 
@@ -529,7 +499,6 @@
   answers, once Claude has finished the meeting `korjattu.md` and `muistio.md`, and the page
   `palaveri.html` with `palaveri.m4a` and a `.mp4` copy of each screen video. Not `~/Documents`
   (iCloud sync) and not inside the app bundle.
-- `~/Litteroi/automaattiset.txt` lists the call apps and sites recorded on their own, one a line.
 - `litteroi-cli status` gives each recording's length from the size of `mic.caf`, so a slip of a
   few seconds stands out from a meeting.
 - `~/Litteroi/sanasto.txt` lists terms and names as they should be written, people first, then
@@ -556,9 +525,8 @@
 - Recording and transcription run locally and need no data processing agreement. The Claude
   step sends text to Anthropic, which does.
 - Participants are told at the start of the meeting, including that the screens are recorded.
-  The app shows no reminder: telling them is the user's part. A call on the auto list is recorded
-  from its first seconds, before anyone has been told, so the list holds only the apps and sites
-  the user added.
+  The app shows no reminder: telling them is the user's part. Every call is recorded from its first
+  seconds, before anyone has been told, as the user asked on 7.12.2026.
 - The screen videos show what was shared and the participants' video, so they stay on the Mac
   like the audio: the skill reads only text, and no session opens them. The names read from them
   go to Claude like the names in the transcript, with which of them had the tile that showed sound

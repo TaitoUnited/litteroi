@@ -4,12 +4,10 @@ Finnish and English meeting transcription for macOS, fully on-device. Swift pack
 runs Whisper large-v3 through WhisperKit and labels speakers with SpeakerKit (pyannote community-1),
 both from `argmaxinc/argmax-oss-swift`. `litteroi-cli` runs the pipeline on audio files.
 `LitteroiMeetings` knows the meeting folders and deletes old audio. `LitteroiWatch` tells from Core
-Audio when a call app holds the mic, reads a browser's page through Accessibility and keeps the
-auto list `~/Litteroi/automaattiset.txt`. `CSpeexDSP` is SpeexDSP 1.2.1's echo canceller, vendored
+Audio when a call app holds the mic. `CSpeexDSP` is SpeexDSP 1.2.1's echo canceller, vendored
 from github.com/xiph/speexdsp under its BSD licence. `App/` is the Mac app, which only records, and
-`LitteroiWatcher`, a launch agent inside it that records a call in an app or site of the auto list
-until it ends, offers to record any other call and to add its app or site to the list, with a menu
-bar icon while meetings wait for the skill. `skill/` is the `litteroi`
+`LitteroiWatcher`, a launch agent inside it that records every call with the screens until it
+ends, with a menu bar icon while meetings wait for the skill. `skill/` is the `litteroi`
 skill for Claude Code, which transcribes the recordings and finishes them with Claude: it asks the
 user who each speaker is, then writes the corrected transcript and the minutes.
 [docs/design.md](docs/design.md) holds the decisions behind it.
