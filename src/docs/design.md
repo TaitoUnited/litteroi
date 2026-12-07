@@ -343,7 +343,11 @@
   put "Huomenta." 16 s after the rest of its line, and when the words a mark such as `[?]` asks
   about come after such a pause, the clip starts after it instead: on 7.12.2026 two clips of the
   30.11 weekly stopped 5 s and 18 s before their asked words, and the user answered "leike loppui
-  kesken kaiken" and "leike loppui taas". A clip under 6 s, such as a lone "Joo.", plays as
+  kesken kaiken" and "leike loppui taas". Asked words Whisper heard otherwise match nothing, so
+  their place is where the parts matched around them leave a gap: the 3.12. weekly's "kampanjan
+  alkamis- ja päättymisajat [?]", heard as "kampanja on ollut tässä päättymissä" 5 s after "Okei.",
+  played "Niin just. Okei." and stopped, and the user answered "liian lyhyt äani lopusta" on
+  7.12.2026. A clip under 6 s, such as a lone "Joo.", plays as
   much more on each side as makes it 6 s, since 1.5 s on each side was still "liian lyhyt leike".
   Each clause of a quote is matched on its own and one Whisper heard otherwise is passed over, since
   a quote whose second clause Whisper heard otherwise matched nothing and played its line's first 10

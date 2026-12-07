@@ -401,6 +401,22 @@ private func sine(_ format: AVAudioFormat, seconds: Double, amplitude: Float = 0
     #expect(jan.clip(of: "...Vanhassa Managerissa on minuuttia vaille puoli [?], ja kun siinä oli se aikavyöhykeongelma,")?.clip == Clip(start: 0, end: 6.4))
 }
 
+@Test func keepsToThePauseSideOfAskedWordsWhisperHeardOtherwise() {
+    let jan = TimedLine(start: 261.59, end: 274.82, words: [
+        .init(start: 261.59, end: 262.03, text: "Niin"), .init(start: 262.03, end: 262.07, text: "just."),
+        .init(start: 262.53, end: 262.97, text: "Okei."), .init(start: 268.24, end: 268.96, text: "Sitten"),
+        .init(start: 268.96, end: 269.1, text: "tuo"), .init(start: 269.1, end: 269.46, text: "kampanja"),
+        .init(start: 269.46, end: 269.64, text: "on"), .init(start: 269.64, end: 269.76, text: "ollut"),
+        .init(start: 269.76, end: 269.94, text: "tässä"), .init(start: 269.94, end: 270.4, text: "päättymissä."),
+        .init(start: 270.98, end: 271.7, text: "Nämähän"), .init(start: 271.7, end: 272.8, text: "olitte"),
+        .init(start: 272.8, end: 273.44, text: "tehneetkin"), .init(start: 273.44, end: 273.56, text: "jo"),
+        .init(start: 273.56, end: 274.4, text: "taidolla"), .init(start: 274.4, end: 274.82, text: "sinne."),
+    ])
+    let asked = "Niin just. Okei. Sitten tuo kampanjan alkamis- ja päättymisajat [?]. Nämähän olitte tehneetkin jo Taidolla sinne."
+    #expect(jan.clip(of: asked)?.clip == Clip(start: 268.24, end: 274.82))
+    #expect(jan.clip(of: "Niin just. Okei. Sitten tuo kampanjan alkamis- ja päättymisajat [?].")?.clip == Clip(start: 268.24, end: 270.4))
+}
+
 @Test func countsTheAnsweredQuestionsInTheHeader() {
     let page = MeetingPage(title: "2026-12-03-0946", questions: "1. Kuka?\n2. Mitä?\n", transcript: "").html
     #expect(page.contains(#"<span id="progress"></span>"#))

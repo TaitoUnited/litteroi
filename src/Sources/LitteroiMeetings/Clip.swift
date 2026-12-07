@@ -90,19 +90,32 @@ public struct TimedLine: Decodable, Sendable {
         var first: Int?
         var last: Int?
         var asked: ClosedRange<Int>?
+        // A marked part Whisper heard otherwise matches nothing, and lies between the parts that
+        // match around it.
+        var unheard: Int?
         var score = 0
         var rest = 0
         for part in parts {
             rest = part.tokens.count
-            guard let match = Self.fit(part.tokens, into: heard[from...].map(\.token)) else { continue }
-            first = first ?? heard[from + match.first].word
+            guard let match = Self.fit(part.tokens, into: heard[from...].map(\.token)) else {
+                if part.marked, asked == nil, unheard == nil, from < heard.count { unheard = heard[from].word }
+                continue
+            }
+            let start = heard[from + match.first].word
+            if let unheard, asked == nil { asked = unheard...max(unheard, start - 1) }
+            first = first ?? start
             last = heard[from + match.last].word
-            if part.marked, asked == nil { asked = heard[from + match.first].word...heard[from + match.last].word }
+            if part.marked, asked == nil { asked = start...heard[from + match.last].word }
             score += match.score
             rest = match.rest
             from += match.last + 1
         }
+        if asked == nil, let unheard { asked = unheard...unheard }
         guard var first, var last else { return nil }
+        if let asked {
+            first = min(first, asked.lowerBound)
+            if asked.upperBound > last { last = asked.upperBound; rest = max(rest - 1, 0) }
+        }
         if quote.prefixMatch(of: #/[\s.…]*\[(?:epäselvä|unclear)\]/#) != nil { first = clauseStart(before: first) }
         let unclearEnd = quote.contains(#/\[(?:epäselvä|unclear)\][\s.,;:!?…]*$/#)
         if !unclearEnd, quote.contains(#/[^.][.,;:!?]\s*$/#) {
