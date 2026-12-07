@@ -44,9 +44,10 @@ user who each speaker is, then writes the corrected transcript and the minutes.
   `transcript.md` and `transcript.json`. Without `--call` the mic track is split by speaker; with it
   the mic track carries the user's first name, from macOS, and only the call track is split. Given a
   meeting folder under `~/Litteroi` instead, it transcribes that meeting's tracks into the folder.
-  A meeting held in one room beside a call, whose call track holds sound for under a tenth of the
-  recording while two or more voices speak on the mic, is split from the mic track alone, and its
-  transcript says so under its title (docs/design.md).
+  A meeting held in one room beside a call, whose mic holds two or more voices while the call is
+  silent, is split from the mic track alone, and its transcript says so under its title. When the
+  call track holds sound for a tenth of the recording or more, as with a colleague beside the user
+  muted in the call, the nearest voice must also be 3 dB above the others (docs/design.md).
   A meeting whose room was on the call through another device, such as a speakerphone on a
   colleague's computer, so that the call track repeats the mic 0.1 s to 2 s later, is transcribed
   from the call track alone, and its transcript says so too.

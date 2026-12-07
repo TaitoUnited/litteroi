@@ -262,9 +262,10 @@ the design, such as the project manager, is the likelier one.
 
 A `transcript.md` whose first line under the title starts `Huonepalaveri:` is of a meeting held in
 one room while a call ran on the Mac, as on 23.11.2026, when three people sat around one MacBook and
-a colleague's laptop was in the call. The call track held sound for under a tenth of the recording,
-so the tool left it out and told the speakers apart on the mic track: every label is a voice in the
-room, or one the mic heard from the Mac's speakers. The line says how many voices there are and
+a colleague's laptop was in the call, or on 7.12.2026, when a colleague beside the user was muted in
+the call. The mic held two or more voices while the call was silent, so the tool left the call track
+out and told the speakers apart on the mic track: every label is a voice in the room, or one the mic
+heard from the Mac's speakers. The line says how many voices there are and
 whether one got the user's first name: the voice that was 6 dB or more above the others on the mic,
 so most likely the one sitting at the Mac. That is a guess from one meeting, so ask about the user's
 own label too in such a meeting, with that as its guess, and when no voice got the name, ask which

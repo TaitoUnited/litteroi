@@ -18,10 +18,8 @@ private func track(seconds: Int, tones: [(start: Int, end: Int, level: Float)]) 
 @Test func takesAMeetingAsHeldInOneRoomWhenTheCallIsBriefAndTheMicHoldsTwoVoices() throws {
     let call = track(seconds: 600, tones: [(0, 40, 0.1)])
     let mic = track(seconds: 600, tones: [(0, 40, 0.02), (40, 240, 0.004), (240, 440, 0.001), (440, 460, 0.05)])
-    #expect(RoomMeeting.callIsBrief(call, of: mic.count))
-    #expect(!RoomMeeting.callIsBrief(track(seconds: 600, tones: [(0, 90, 0.1)]), of: mic.count))
-
     let room = try #require(RoomMeeting(mic: mic, call: call, speech: [(2, 0, 40), (0, 40, 240), (1, 240, 440), (3, 440, 460)]))
+    #expect(room.callIsBrief)
     #expect(room.voices == 2)
     #expect(room.own == 0)
     #expect(room.lead.rounded() == 12)
@@ -29,6 +27,25 @@ private func track(seconds: Int, tones: [(start: Int, end: Int, level: Float)]) 
     #expect(room.seconds == 600)
     #expect(room.note(me: "Anna").contains("ääntä vain 40 s nauhoituksen 600 s:sta"))
     #expect(room.note(me: "Anna").contains("Nimen Anna sai ääni, joka kuuluu mikrofoniin 12 dB muita kovempaa"))
+}
+
+@Test func takesAMeetingAsHeldInOneRoomBesideALongerCallWhenTheNearestOfTwoVoicesLeads() throws {
+    // A colleague beside the user is muted in the call, as on 7.12.2026: the call track holds sound
+    // for 120 s of 600 s, and the colleague's voice is on the mic alone, 6 dB under the user's.
+    let call = track(seconds: 600, tones: [(0, 120, 0.1)])
+    let speech: [(speaker: Int, start: Float, end: Float)] = [(2, 0, 120), (0, 120, 320), (1, 320, 520)]
+    let mic = track(seconds: 600, tones: [(0, 120, 0.02), (120, 320, 0.004), (320, 520, 0.002)])
+    let room = try #require(RoomMeeting(mic: mic, call: call, speech: speech))
+    #expect(!room.callIsBrief)
+    #expect(room.own == 0)
+    #expect(room.lead.rounded() == 6)
+    #expect(room.note(me: "Anna").contains(
+        "ääntä 120 s nauhoituksen 600 s:sta, mutta sen ollessa hiljaa mikrofoniin puhuu 2 ääntä"
+    ))
+
+    // Two voices 1 dB apart make no room meeting beside such a call.
+    let even = track(seconds: 600, tones: [(0, 120, 0.02), (120, 320, 0.004), (320, 520, 0.0035)])
+    #expect(RoomMeeting(mic: even, call: call, speech: speech) == nil)
 }
 
 @Test func leavesTheMicToTheUserWhenOneVoiceSpeaksWhileTheCallIsSilent() {

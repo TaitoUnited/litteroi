@@ -3,11 +3,18 @@ import Foundation
 
 /// A meeting held in one room around the user's Mac while a call ran on it, as on 23.11.2026, when
 /// a colleague's laptop was in the call and the user's call track held sound for 4 % of the
-/// recording. The mic track then holds everyone, so its speakers are told apart, as without a call.
+/// recording, or on 7.12.2026, when a colleague beside the user was muted in the call and it held
+/// sound for 10 %. The mic track then holds everyone, so its speakers are told apart, as without a
+/// call.
 struct RoomMeeting {
     /// The call track holds sound for less than this share of the recording. Of the 20 meetings
     /// with both tracks on 23.11.2026, the room meeting had 4 % and the others 18 % to 59 %.
     static let callShare: Float = 0.1
+    /// With more sound on the call track, the nearest voice is this many dB above every other voice
+    /// too. The room meetings of 23.11., 30.11. and 7.12.2026 had 5 to 7 dB. None of the five calls
+    /// kept on 7.12.2026 whose call track held sound for 49 % to 62 % had two voices while the call
+    /// was silent.
+    static let mutedLead: Float = 3
     /// A voice counts with this much speech on the mic while the call is silent, in seconds.
     static let voiceSeconds: Float = 30
     /// The user sits at the Mac, so their voice is the one this many dB above every other voice.
@@ -29,13 +36,12 @@ struct RoomMeeting {
     var callSeconds: Int
     var seconds: Int
 
-    /// Whether the call track holds sound for a small enough part of a recording of `samples`.
-    static func callIsBrief(_ call: [Float], of samples: Int) -> Bool {
-        Float(levels(call).filter { $0 > loud }.count) < callShare * Float(samples / frame)
-    }
+    /// Whether the call track holds sound for less than `callShare` of the recording.
+    var callIsBrief: Bool { Float(callSeconds) < Self.callShare * Float(seconds) }
 
-    /// Nil unless the mic holds two voices or more while the call is silent. `speech` is who
-    /// speaks when on the mic track.
+    /// Nil unless the mic holds two voices or more while the call is silent, and when the call
+    /// track is not brief, unless the nearest of them leads by `mutedLead`. `speech` is who speaks
+    /// when on the mic track.
     init?(mic: [Float], call: [Float], speech: [(speaker: Int, start: Float, end: Float)]) {
         let micLevels = Self.levels(mic)
         let callLoud = Self.levels(call).map { $0 > Self.loud }
@@ -47,13 +53,18 @@ struct RoomMeeting {
         voices = heard.count
         callSeconds = callLoud.filter { $0 }.count / 10
         seconds = max(micLevels.count, callLoud.count) / 10
+        guard callIsBrief || lead >= Self.mutedLead else { return nil }
     }
 
     /// What the transcript says of the meeting under its title, `me` being the user's label.
     func note(me: String) -> String {
-        "Huonepalaveri: puhelun raidalla on ääntä vain \(callSeconds) s nauhoituksen \(seconds) s:sta, ja sen ollessa "
-            + "hiljaa mikrofoniin puhuu \(voices) ääntä. Puhujat on siksi eroteltu mikrofonin raidalta, ja puhelun raita on "
-            + "jätetty pois. "
+        (callIsBrief
+            ? "Huonepalaveri: puhelun raidalla on ääntä vain \(callSeconds) s nauhoituksen \(seconds) s:sta, ja sen ollessa "
+                + "hiljaa mikrofoniin puhuu \(voices) ääntä. "
+            : "Huonepalaveri: puhelun raidalla on ääntä \(callSeconds) s nauhoituksen \(seconds) s:sta, mutta sen ollessa "
+                + "hiljaa mikrofoniin puhuu \(voices) ääntä, eli käyttäjän kanssa samassa huoneessa puhui joku, jonka ääntä "
+                + "puhelun raidalla ei ole. ")
+            + "Puhujat on siksi eroteltu mikrofonin raidalta, ja puhelun raita on jätetty pois. "
             + (own == nil
                 ? "Mikään ääni ei kuulu mikrofoniin selvästi muita kovempaa, joten käyttäjän omaa ääntä ei ole nimetty."
                 : "Nimen \(me) sai ääni, joka kuuluu mikrofoniin \(Int(lead.rounded())) dB muita kovempaa, eli luultavasti "

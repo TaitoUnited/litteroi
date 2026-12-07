@@ -33,7 +33,7 @@ public struct MeetingTranscriber {
         let callAudio = try call.map { try AudioProcessor.loadAudioAsFloatArray(fromPath: $0.path) }
         var micSpeakers: DiarizationResult?
         var room: RoomMeeting?
-        if let callAudio, Self.hasSound(callAudio), RoomMeeting.callIsBrief(callAudio, of: max(micAudio.count, callAudio.count)) {
+        if let callAudio, Self.hasSound(callAudio) {
             progress("Erotellaan mikrofonin puhujat")
             let speakers = try await diarized(micAudio)
             micSpeakers = speakers

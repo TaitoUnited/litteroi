@@ -75,15 +75,23 @@
 - So does a meeting held in one room while a call runs on the Mac. On 23.11.2026 three people sat
   around the user's MacBook with a colleague's laptop in the Meet call, the call track held sound
   for 41 s of 1153 s, and the transcript put the whole room under the user's name, 16 minutes of
-  it as one line. When the call track holds sound for under a tenth of the recording,
-  `litteroi-cli` tells the mic's speakers apart, and when two or more of them speak for 30 s or
-  more each while the call is silent, it transcribes the mic track as recorded, split by speaker,
-  and leaves the call track and the echo canceller out. What the call played is then in the
-  transcript as the mic heard it from the speakers, and not at all with headphones. Of the 20
-  meetings with both tracks on that day, the call held sound for 4 % of that recording and for
-  18 % to 59 % of the others. One voice beside a quiet call, as when the user presents, stays a
-  call with the mic under the user's name. A room meeting with a call that talks for over a tenth
-  of it does too, and still puts the room under the user's name.
+  it as one line. In every call `litteroi-cli` tells the mic's speakers apart, and when two or more
+  of them speak for 30 s or more each while the call is silent, it transcribes the mic track as
+  recorded, split by speaker, and leaves the call track and the echo canceller out. What the call
+  played is then in the transcript as the mic heard it from the speakers, and not at all with
+  headphones. Of the 20 meetings with both tracks on that day, the call held sound for 4 % of that
+  recording and for 18 % to 59 % of the others. One voice beside a quiet call, as when the user
+  presents, stays a call with the mic under the user's name.
+- A room meeting can have a call that talks for longer. On 7.12.2026 a colleague sat beside the
+  user, muted in the Meet call, so the colleague's voice reached the call through the user's mic
+  alone. The call track held sound for 57 s of 554 s, 10 %, and the transcript put the colleague's
+  lines under the user's name. When the call track holds sound for a tenth of the recording or
+  more, the mic is taken as a room only when the nearest of its voices is 3 dB or more above every
+  other: the room meetings of 23.11., 30.11. and 7.12.2026 had 5 to 7 dB, and none of the five
+  calls with both tracks still on the Mac that day whose call track held sound for 49 % to 62 %
+  had two voices while the call was silent. The user's own voice split in two by the speaker model would be two voices at about
+  one level, which the 3 dB keep a call. The extra pass of the speaker model over the mic took 27 s
+  for five of those meetings together, its model's load included.
 - In a room meeting the user's first name goes to the voice whose median level on the mic is 6 dB
   or more above every other voice's, since the user sits at the Mac: on 23.11.2026 the user's was
   8 dB above the two others'. That is one meeting, so the transcript says under its title, and in
