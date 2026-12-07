@@ -11,11 +11,8 @@ shows how to use each part.
 Litteroi tells no one in the call that it records, so tell them: some countries require everyone's
 consent to record a call.
 
-On a Mac with Apple silicon and macOS 14.2 or later, paste this into Claude Code:
-
-```text
-clone TaitoUnited/litteroi with gh into ~/Projects/litteroi unless it is there already, then read its src/CLAUDE.md, run src/scripts/update.sh to install the app to ~/Applications so i can open it with cmd space litteroi, then install the litteroi skill
-```
+It needs a Mac with Apple silicon and macOS 14.2 or later. `src/scripts/update.sh` installs the
+app, and [src/CLAUDE.md](src/CLAUDE.md) says how to install the skill.
 
 Code, the skill included: `AGPL-3.0-or-later` ([LICENSE](LICENSE)). This README, the docs and the
 pictures: `CC-BY-SA-4.0` ([LICENSE-PROSE](LICENSE-PROSE)). SpeexDSP's echo canceller keeps its BSD
