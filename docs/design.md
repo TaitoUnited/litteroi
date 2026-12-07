@@ -275,6 +275,11 @@
   a field for its answer, with none for
   glossary terms or other notes since the user asked them gone, and a button copies the answers as a prompt for the skill,
   numbered as the questions are. The page keeps them in Firefox's local storage meanwhile.
+  The same button stands in the header beside the count of answers and copies the answers given
+  so far, since on 7.12.2026 the one page held 106 questions with the button under the last of
+  them, and the user, having answered 12, asked: "litteroi html should have option to copypaste
+  in progress answers". It leaves the page where it is unless the copy fails, when the prompt
+  shows under the last question to copy by hand.
 - The page keeps the cursor in an answer from the first question to the last, since answering five
   meetings' questions with the mouse was slow and the user said on 12.11.2026 that they are always
   in the field. `Enter` ends an answer, pauses the meeting and puts the cursor in the next

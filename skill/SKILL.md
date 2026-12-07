@@ -126,8 +126,9 @@ tracks into `palaveri.m4a` and copies each screen video as an `.mp4`, which Fire
 Each numbered question in `kysymykset.md` gets a field on the page for its answer, such as a name,
 the same person as another label, a mix of two voices or don't know; a term for the glossary or a
 note, such as part of a line being someone else's, goes into the answer it belongs to. Its
-button copies the answers as a prompt that starts `litteroi, vastaukset palaveriin <folder>` and
-gives each answer by its question number. The page keeps what the user typed under each
+buttons, one under the last question and one in the header beside the count of answers, copy the
+answers given so far as a prompt that starts `litteroi, vastaukset palaveriin <folder>` and gives
+each answer by its question number. The page keeps what the user typed under each
 question's own line, so a new round of questions starts with empty fields: on 2.12.2026 it had
 kept the speaker answers of the round before under the same numbers. An answer that is feedback on
 a question rather than an answer to it, such as a clip or quote too short, does not stay in its
@@ -147,8 +148,8 @@ Every `page` run also writes `~/Litteroi/vastattavat.html`, the one page: the qu
 meeting that has a `kysymykset.md`, oldest meeting first, each under its date and name with its
 own count beside the page's, and a meeting drops off once its `kysymykset.md` is deleted and
 `page` runs again. Each meeting's clips play its own audio and screens, `Enter` and `Shift+Enter`
-run on across meetings, `Ctrl+P` and `Ctrl+L` act on the selected question's meeting, and its one
-button copies one prompt with each meeting's block as the meeting's own page copies it. Answers
+run on across meetings, `Ctrl+P` and `Ctrl+L` act on the selected question's meeting, and its two
+buttons copy one prompt with each meeting's block as the meeting's own page copies it. Answers
 typed on a meeting's own page show on the one page and back. `page` prints the meeting's address,
 then the one page's.
 

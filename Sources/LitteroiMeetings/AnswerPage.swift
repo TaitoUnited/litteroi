@@ -78,7 +78,7 @@ public struct AnswerPage {
         <header>
         <h1>Vastattavat palaverit</h1>
         <nav>\(meetings.map { "<a href=\"#\(Self.anchor($0.page.title))\">\(Self.day($0.page.title))</a>" }.joined(separator: " "))</nav>
-        \(meetings.isEmpty ? "" : "<span id=\"progress\"></span>")
+        \(meetings.isEmpty ? "" : MeetingPage.progress)
         \(players.joined(separator: "\n"))
         </header>
         <main>

@@ -74,7 +74,7 @@ public struct MeetingPage {
         <header>
         <h1>Palaveri \(Self.escape(title))\(name.map { ": " + Self.escape($0) } ?? "")</h1>
         <nav>\(sections.map { "<a href=\"#\($0.id)\">\($0.heading)</a>" }.joined(separator: " "))</nav>
-        \(questions == nil ? "" : "<span id=\"progress\"></span>")
+        \(questions == nil ? "" : Self.progress)
         \(player)
         </header>
         <main>
@@ -129,8 +129,14 @@ public struct MeetingPage {
         """
     }
 
+    /// The count of answers and a button that copies the answers given so far, in the header, so a
+    /// long round can be copied halfway without scrolling past every question.
+    static let progress = """
+    <span id="progress"></span> <button type="button" class="make-prompt">Kopioi vastaukset</button> <span class="prompt-status"></span>
+    """
+
     static let copyButton = """
-    <p><button type="button" id="make-prompt">Kopioi vastaukset kehotteeksi</button> <span id="prompt-status"></span></p>
+    <p><button type="button" id="make-prompt" class="make-prompt">Kopioi vastaukset kehotteeksi</button> <span id="prompt-status" class="prompt-status"></span></p>
     <textarea id="prompt" rows="8" readonly hidden></textarea>
     """
 
@@ -283,7 +289,7 @@ public struct MeetingPage {
     header { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px;
       padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--line); }
     header h1 { font-size: 18px; margin: 0; }
-    #progress { color: var(--muted); font-size: 14px; white-space: nowrap; }
+    #progress, header .prompt-status { color: var(--muted); font-size: 14px; white-space: nowrap; }
     nav a { margin-right: 12px; }
     audio { flex: 1 1 320px; min-width: 0; height: 36px; }
     main { max-width: 900px; padding: 8px 24px 40vh; }
@@ -469,7 +475,7 @@ public struct MeetingPage {
     });
     handOver();
     for (const form of forms) frameOf(form)?.contentWindow?.postMessage({ litteroi: key(form) }, "*");
-    document.getElementById("make-prompt")?.addEventListener("click", async () => {
+    for (const button of document.querySelectorAll(".make-prompt")) button.addEventListener("click", async () => {
       const one = text => text.trim().replace(/\\s*\\n\\s*/g, "; ");
       const blocks = forms.map(form => {
         const name = form.dataset.name ? " (" + form.dataset.name + ")" : "";
@@ -482,14 +488,20 @@ public struct MeetingPage {
       const prompt = document.getElementById("prompt");
       prompt.value = blocks.join("\\n\\n");
       prompt.rows = prompt.value.split("\\n").length + 1;
-      prompt.hidden = false;
-      prompt.select();
-      const status = document.getElementById("prompt-status");
-      status.textContent = "Kopioi valittu teksti Cmd+C:llä ja liitä se Claude Codeen.";
+      for (const status of document.querySelectorAll(".prompt-status")) status.textContent = "";
+      // The header's button leaves the page where it is unless the copy fails.
+      const shown = () => {
+        prompt.hidden = false;
+        prompt.select();
+        document.getElementById("prompt-status").textContent = "Kopioi valittu teksti Cmd+C:llä ja liitä se Claude Codeen.";
+      };
+      if (button.id === "make-prompt") shown();
       try {
         await navigator.clipboard.writeText(prompt.value);
-        status.textContent = "Kopioitu. Liitä se Claude Codeen.";
-      } catch {}
+        button.parentElement.querySelector(".prompt-status").textContent = "Kopioitu. Liitä se Claude Codeen.";
+      } catch {
+        shown();
+      }
     });
     const questions = [...document.querySelectorAll(".question")];
     const keys = document.getElementById("keys");

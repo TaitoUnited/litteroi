@@ -282,6 +282,9 @@ private func sine(_ format: AVAudioFormat, seconds: Double, amplitude: Float = 0
     #expect(MeetingPage.answerKey("16. Kuka <muu>?") != MeetingPage.answerKey("16. Kuka muu?"))
     #expect(page.contains(##"<ol start="16"><li>"##))
     #expect(page.contains(##"id="make-prompt""##))
+    #expect(page.contains("<header>") && page.contains(##"<span id="progress"></span> <button type="button" class="make-prompt">Kopioi vastaukset</button> <span class="prompt-status"></span>"##))
+    #expect(page.contains(##"for (const button of document.querySelectorAll(".make-prompt"))"##))
+    #expect(page.contains(##"if (button.id === "make-prompt") shown();"##))
     #expect(page.contains(##"<div class="keys" id="keys" hidden><span class="type"><kbd>Enter</kbd> seuraava kysymys, tyhjä kenttä on kyllä, viimeisestä kopioi vastaukset</span><span class="type"><kbd>Shift+Enter</kbd> edellinen kysymys</span><span class="type"><kbd>Ctrl+P</kbd> toista tai pysäytä</span><span class="type"><kbd>Ctrl+L</kbd> kysytty kohta</span></div>"##))
     #expect(!page.contains("Ctrl+N") && !page.contains(##"n: nextClip"##) && !page.contains("<kbd>Esc</kbd>") && !page.contains("browse"))
     #expect(!page.contains(##"case "j":"##) && page.contains(##"event.key === "Enter" && field.matches("textarea.answer")"##))
@@ -411,7 +414,8 @@ private func waitingMeeting(_ title: String, in root: URL, questions: String?, n
     #expect(page.contains(##"<iframe hidden src="2026-12-03-0958/palaveri.html#vastattavat"></iframe>"##))
     #expect(!page.contains("2026-12-03-0946/palaveri.html"))
     #expect(page.components(separatedBy: #"id="make-prompt""#).count == 2)
-    #expect(page.contains(#"<span id="progress"></span>"#) && page.contains("<kbd>Ctrl+L</kbd>"))
+    #expect(page.contains(##"<span id="progress"></span> <button type="button" class="make-prompt">Kopioi vastaukset</button> <span class="prompt-status"></span>"##) && page.contains("<kbd>Ctrl+L</kbd>"))
+    #expect(page.components(separatedBy: #"class="make-prompt""#).count == 3)
     #expect(page.contains(MeetingPage.script))
 }
 
