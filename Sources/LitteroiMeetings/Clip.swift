@@ -75,19 +75,29 @@ public struct TimedLine: Decodable, Sendable {
         guard let words, !words.isEmpty else { return nil }
         // A word such as "AWS-tunnuksista" is two tokens of one word.
         let heard = words.indices.flatMap { index in Self.tokens(words[index].text).map { (token: $0, word: index) } }
-        let parts = quote.replacing("…", with: "...").replacing(#/\[[^\]]*\]/#, with: " ")
-            .split(separator: "...").flatMap { $0.split { ".,;:!?".contains($0) } }
-            .map { Self.tokens(String($0)) }.filter { !$0.isEmpty }
+        // A mark such as [?] or [epäselvä] makes its part, or the part after a mark standing alone,
+        // the asked one.
+        var parts: [(tokens: [[Character]], marked: Bool)] = []
+        var carried = false
+        for piece in quote.replacing("…", with: "...").replacing(#/\[[^\]]*\]/#, with: " \u{1} ")
+            .split(separator: "...").flatMap({ $0.split { ".,;:!?".contains($0) } }) {
+            let tokens = Self.tokens(String(piece))
+            let marked = carried || piece.contains("\u{1}")
+            carried = tokens.isEmpty && marked
+            if !tokens.isEmpty { parts.append((tokens, marked)) }
+        }
         var from = 0
         var first: Int?
         var last: Int?
+        var asked: ClosedRange<Int>?
         var score = 0
         var rest = 0
         for part in parts {
-            rest = part.count
-            guard let match = Self.fit(part, into: heard[from...].map(\.token)) else { continue }
+            rest = part.tokens.count
+            guard let match = Self.fit(part.tokens, into: heard[from...].map(\.token)) else { continue }
             first = first ?? heard[from + match.first].word
             last = heard[from + match.last].word
+            if part.marked, asked == nil { asked = heard[from + match.first].word...heard[from + match.last].word }
             score += match.score
             rest = match.rest
             from += match.last + 1
@@ -101,8 +111,11 @@ public struct TimedLine: Decodable, Sendable {
             last = end(after: last, atLeast: max(rest, unclearEnd ? 1 : 0), at: Self.endsSentence)
         }
         // A pause over 3 s holds other voices or none, as the 16 s before "Huomenta." closing a
-        // line of 3.12.2026 did, so the clip stops before it.
-        if let pause = (first..<last).first(where: { words[$0 + 1].start - words[$0].end > 3 }) { last = pause }
+        // line of 3.12.2026 did, so the clip keeps to the side of it with the asked words, else to
+        // the first.
+        let pauses = (first..<last).filter { words[$0 + 1].start - words[$0].end > 3 }
+        if let before = pauses.last(where: { $0 < (asked?.lowerBound ?? first) }) { first = before + 1 }
+        if let after = pauses.first(where: { $0 >= (asked?.upperBound ?? first) }) { last = after }
         return (Clip(start: words[first].start, end: words[last].end), score)
     }
 

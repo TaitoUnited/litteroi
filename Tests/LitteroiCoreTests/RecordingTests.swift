@@ -358,6 +358,20 @@ private func sine(_ format: AVAudioFormat, seconds: Double, amplitude: Float = 0
         .init(start: 110.1, end: 111.5, text: "Huomenta."),
     ])
     #expect(late.clip(of: "Oh, wow. Mennään sinne. Huomenta.")?.clip == Clip(start: 93.7, end: 94.9))
+    let afterPause = TimedLine(start: 1330.9, end: 1355.5, words: [
+        .init(start: 1330.9, end: 1331.5, text: "Tässä"), .init(start: 1331.5, end: 1331.8, text: "olisi"),
+        .init(start: 1331.8, end: 1332, text: "jotain."), .init(start: 1350.2, end: 1350.8, text: "Tuossa"),
+        .init(start: 1350.8, end: 1351.3, text: "sitten"), .init(start: 1351.3, end: 1351.5, text: "oli"),
+        .init(start: 1351.5, end: 1351.7, text: "näitä"), .init(start: 1351.7, end: 1352.3, text: "muita"),
+        .init(start: 1352.3, end: 1353, text: "huomioita"), .init(start: 1353, end: 1353.3, text: "vielä."),
+        .init(start: 1354.7, end: 1354.9, text: "Mitä"), .init(start: 1354.9, end: 1355.1, text: "nyt"),
+        .init(start: 1355.1, end: 1355.2, text: "on"), .init(start: 1355.2, end: 1355.5, text: "esiin?"),
+        .init(start: 1362, end: 1362.5, text: "Joo."),
+    ])
+    let asked = "Tässä olisi jotain. Tuossa sitten oli näitä muita huomioita vielä. Mitä niistä nousee esiin [?]?"
+    #expect(afterPause.clip(of: asked)?.clip == Clip(start: 1350.2, end: 1355.5))
+    #expect(afterPause.clip(of: "Tässä olisi jotain [?]. Tuossa sitten oli näitä muita huomioita vielä.")?.clip == Clip(start: 1330.9, end: 1332))
+    #expect(afterPause.clip(of: "Tässä olisi jotain. Tuossa sitten oli näitä muita huomioita vielä.")?.clip == Clip(start: 1330.9, end: 1332))
     let heardOtherwise = [
         TimedLine(start: 76.5, end: 79.5, words: [.init(start: 76.5, end: 79.5, text: "Siis mä venasin katsomassa sitä viestintää.")]),
         TimedLine(start: 77.5, end: 80, words: [.init(start: 77.5, end: 80, text: "Herran katsomassa.")]),

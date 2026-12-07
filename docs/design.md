@@ -315,7 +315,10 @@
   against "Herran katsomassa", played from its time with no end, on to the end of the meeting, so it
   plays the lines that start in its second or the one before, at most 10 s, and 8 s when there is no
   such line. A pause over 3 s between two of a clip's words ends it before the pause, since Whisper
-  put "Huomenta." 16 s after the rest of its line. A clip under 6 s, such as a lone "Joo.", plays as
+  put "Huomenta." 16 s after the rest of its line, and when the words a mark such as `[?]` asks
+  about come after such a pause, the clip starts after it instead: on 7.12.2026 two clips of the
+  30.11 weekly stopped 5 s and 18 s before their asked words, and the user answered "leike loppui
+  kesken kaiken" and "leike loppui taas". A clip under 6 s, such as a lone "Joo.", plays as
   much more on each side as makes it 6 s, since 1.5 s on each side was still "liian lyhyt leike".
   Each clause of a quote is matched on its own and one Whisper heard otherwise is passed over, since
   a quote whose second clause Whisper heard otherwise matched nothing and played its line's first 10
