@@ -23,7 +23,7 @@ The tool is `~/Applications/Litteroi.app/Contents/MacOS/litteroi-cli`.
    When it fails, go on with the tool already installed:
 
    ```bash
-   ~/Projects/litteroi/scripts/update.sh
+   ~/Projects/litteroi/src/scripts/update.sh
    ```
 
 2. List the meetings. Each line is a stage, `litteroimatta` (recorded), `litteroitu` (transcribed)

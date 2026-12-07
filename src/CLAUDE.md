@@ -5,33 +5,38 @@ runs Whisper large-v3 through WhisperKit and labels speakers with SpeakerKit (py
 both from `argmaxinc/argmax-oss-swift`. `litteroi-cli` runs the pipeline on audio files.
 `LitteroiMeetings` knows the meeting folders and deletes old audio. `LitteroiWatch` tells from Core
 Audio when a call app holds the mic. `CSpeexDSP` is SpeexDSP 1.2.1's echo canceller, vendored
-from github.com/xiph/speexdsp under its BSD licence. `App/` is the Mac app, which only records, and
-`LitteroiWatcher`, a launch agent inside it that records every call with the screens until it
-ends, with a menu bar icon while meetings wait for the skill. `skill/` is the `litteroi`
-skill for Claude Code, which transcribes the recordings and finishes them with Claude: it asks the
-user who each speaker is, then writes the corrected transcript and the minutes.
+from github.com/xiph/speexdsp under its BSD licence. `src/App/` is the Mac app, which only
+records, and `LitteroiWatcher`, a launch agent inside it that records every call with the screens
+until it ends, with a menu bar icon while meetings wait for the skill. `src/skill/` is the
+`litteroi` skill for Claude Code, which transcribes the recordings and finishes them with Claude:
+it asks the user who each speaker is, then writes the corrected transcript and the minutes.
 [docs/design.md](docs/design.md) holds the decisions behind it.
+
+Everything but `README.md` and the licences is in `src/`, and the commands below run from the
+repository's root.
 
 ## Commands
 
-- Build: `swift build`
-- Test: `swift test`
-- App project: `xcodegen generate --spec App/project.yml` writes `App/Litteroi.xcodeproj`, which
-  git ignores; `App/project.yml` is the source.
-- App build: `xcodebuild -project App/Litteroi.xcodeproj -scheme Litteroi -configuration Release
-  -derivedDataPath .build/xcode build`
-- App install: `ditto .build/xcode/Build/Products/Release/Litteroi.app ~/Applications/Litteroi.app`,
-  so Spotlight finds it with "litteroi". The app holds `litteroi-cli` in `Contents/MacOS`. Check
-  first that `pgrep -x Litteroi` finds no recording in progress. Then `pkill -x LitteroiWatcher`
-  has launchd start the new watcher, and `~/Applications/Litteroi.app/Contents/MacOS/Litteroi
-  --register-watcher` registers it on a Mac where it never ran, without recording, and again
-  when the new build is signed another way, such as a local build over a release.
-- Release: `scripts/release.sh` publishes the GitHub release `litteroi-<build>`, the build being the
-  number of commits on main. It holds `Litteroi.zip`, signed with Developer ID, notarized and
-  stapled, which `scripts/update.sh` installs. It runs only on a pushed main with no local changes,
-  and needs Xcode signed in to the team's account and a notarytool profile named `litteroi`.
-- Signing: `App/Signing.xcconfig` signs ad hoc; the untracked `App/Signing.local.xcconfig` names
-  a development certificate, so macOS keeps the microphone permission across builds. A build
+- Build: `swift build --package-path src`
+- Test: `swift test --package-path src`
+- App project: `xcodegen generate --spec src/App/project.yml` writes
+  `src/App/Litteroi.xcodeproj`, which git ignores; `src/App/project.yml` is the source.
+- App build: `xcodebuild -project src/App/Litteroi.xcodeproj -scheme Litteroi -configuration
+  Release -derivedDataPath src/.build/xcode build`
+- App install: `ditto src/.build/xcode/Build/Products/Release/Litteroi.app
+  ~/Applications/Litteroi.app`, so Spotlight finds it with "litteroi". The app holds
+  `litteroi-cli` in `Contents/MacOS`. Check first that `pgrep -x Litteroi` finds no recording in
+  progress. Then `pkill -x LitteroiWatcher` has launchd start the new watcher, and
+  `~/Applications/Litteroi.app/Contents/MacOS/Litteroi --register-watcher` registers it on a Mac
+  where it never ran, without recording, and again when the new build is signed another way, such
+  as a local build over a release.
+- Release: `src/scripts/release.sh` publishes the GitHub release `litteroi-<build>`, the build
+  being the number of commits on main. It holds `Litteroi.zip`, signed with Developer ID, notarized
+  and stapled, which `src/scripts/update.sh` installs. It runs only on a pushed main with no local
+  changes, and needs Xcode signed in to the team's account and a notarytool profile named
+  `litteroi`.
+- Signing: `src/App/Signing.xcconfig` signs ad hoc; the untracked `src/App/Signing.local.xcconfig`
+  names a development certificate, so macOS keeps the microphone permission across builds. A build
   signed with another certificate matches none of the old grants: macOS asks again for the
   microphone and system audio and replaces those, but keeps the old screen recording grant, which
   System Settings still shows as on, and asks at every recording, which then has no screen video.
@@ -40,10 +45,10 @@ user who each speaker is, then writes the corrected transcript and the minutes.
   so the next recording can ask for a new one.
 - The recorders need the microphone, system audio recording and screen recording permissions,
   so the app is launched by a person, not from a session.
-- Transcribe: `.build/debug/litteroi-cli <mic.wav> [--call <call.wav>] --output <folder>` writes
-  `transcript.md` and `transcript.json`. Without `--call` the mic track is split by speaker; with it
-  the mic track carries the user's first name, from macOS, and only the call track is split. Given a
-  meeting folder under `~/Litteroi` instead, it transcribes that meeting's tracks into the folder.
+- Transcribe: `src/.build/debug/litteroi-cli <mic.wav> [--call <call.wav>] --output <folder>`
+  writes `transcript.md` and `transcript.json`. Without `--call` the mic track is split by
+  speaker; with it the mic track carries the user's first name, from macOS, and only the call track
+  is split. Given a meeting folder under `~/Litteroi` instead, it transcribes that meeting's tracks into the folder.
   A meeting held in one room beside a call, whose mic holds two or more voices while the call is
   silent, is split from the mic track alone, and its transcript says so under its title. When the
   call track holds sound for a tenth of the recording or more, as with a colleague beside the user
@@ -82,8 +87,8 @@ user who each speaker is, then writes the corrected transcript and the minutes.
   `litteroi-cli shot <meeting folder> <hh:mm:ss[@left,top,width,height]>...` saves those frames
   into the meeting's `kuvat/` for the skill to look at first.
 - Skill: it runs `~/Applications/Litteroi.app/Contents/MacOS/litteroi-cli` and is installed with
-  `ln -s ~/Projects/litteroi/skill ~/.claude/skills/litteroi`.
-- Update: `scripts/update.sh`, which the skill runs first, pulls main and installs the newest
+  `ln -s ~/Projects/litteroi/src/skill ~/.claude/skills/litteroi`.
+- Update: `src/scripts/update.sh`, which the skill runs first, pulls main and installs the newest
   `litteroi-` release with `gh` when its build is above the installed app's `CFBundleVersion`,
   after Gatekeeper and the team ID check out. It skips a checkout on another branch or with local
   changes, so in a working checkout build and install by hand.
@@ -111,3 +116,6 @@ user who each speaker is, then writes the corrected transcript and the minutes.
 - User-facing text is written in Finnish, and every string gets its English in the target's
   String Catalog (`Localizable.xcstrings`, `InfoPlist.xcstrings`); macOS picks one by the user's
   language order. Speaker labels follow the meeting's language. Code and identifiers are English.
+- Code, the skill included, is `AGPL-3.0-or-later` (`LICENSE`); the README, `docs/` and the
+  pictures are `CC-BY-SA-4.0` (`LICENSE-PROSE`). `Sources/CSpeexDSP` keeps SpeexDSP's BSD licence
+  in its `COPYING`.

@@ -1,4 +1,6 @@
-# Litteroi
+<p align="center">
+  <img src="src/assets/banner.svg" alt="Litteroi: a video call on a laptop, its sound as a waveform, and the transcript with a colour per speaker" width="100%">
+</p>
 
 Litteroi turns Finnish and English meetings into text on your own Mac. Nothing is sent to the cloud.
 
@@ -33,8 +35,8 @@ Litteroi turns Finnish and English meetings into text on your own Mac. Nothing i
   PDF in `~/Downloads/litteroi/` with a Slack draft to share it. Each meeting is named from your
   calendar, or Claude asks you. Claude reads the transcript and the names on the screen; the audio
   and the screen videos never leave the Mac.
-- `scripts/release.sh` publishes the app, signed and notarized, as a GitHub release that the
-  skill installs; see [docs/design.md](docs/design.md).
+- `src/scripts/release.sh` publishes the app, signed and notarized, as a GitHub release that the
+  skill installs; see [src/docs/design.md](src/docs/design.md).
 
 Requires macOS 14.2 or later on Apple silicon and the GitHub CLI `gh`, signed in to an account
 that can read this repository. Building it needs Xcode and XcodeGen. The first transcription
@@ -49,5 +51,17 @@ they are fine with it: some countries require everyone's consent to record a cal
 Paste this into Claude Code:
 
 ```text
-clone TaitoUnited/litteroi with gh into ~/Projects/litteroi unless it is there already, then read its CLAUDE.md, run scripts/update.sh to install the app to ~/Applications so i can open it with cmd space litteroi, then install the litteroi skill
+clone TaitoUnited/litteroi with gh into ~/Projects/litteroi unless it is there already, then read its src/CLAUDE.md, run src/scripts/update.sh to install the app to ~/Applications so i can open it with cmd space litteroi, then install the litteroi skill
 ```
+
+## License
+
+The code, the `litteroi` skill included, is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later version. See
+[LICENSE](LICENSE). SpeexDSP's echo canceller in `src/Sources/CSpeexDSP/` keeps its BSD licence,
+in [COPYING](src/Sources/CSpeexDSP/COPYING).
+
+This README, the docs in `src/docs/`, the banner, the social preview and the app icon are licensed
+under the Creative Commons Attribution-ShareAlike 4.0 International License. See
+[LICENSE-PROSE](LICENSE-PROSE).

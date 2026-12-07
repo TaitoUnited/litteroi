@@ -8,12 +8,12 @@
 set -euo pipefail
 cd "${0:A:h}/.."
 
-if [[ "$(git branch --show-current)" != main || -n "$(git status --porcelain -- .)" ]] ||
+if [[ "$(git branch --show-current)" != main || -n "$(git status --porcelain -- :/)" ]] ||
   ! git pull --ff-only --quiet || [[ -n "$(git log --oneline origin/main..HEAD)" ]]; then
   echo "Julkaistaan vain pushattu main, jossa ei ole omia muutoksia."
   exit 1
 fi
-build=$(git rev-list --count HEAD -- .)
+build=$(git rev-list --count HEAD -- :/)
 tag="litteroi-$build"
 if gh release view "$tag" >/dev/null 2>&1; then
   echo "$tag on jo julkaistu, eikä repo ole muuttunut sen jälkeen."
@@ -22,7 +22,7 @@ fi
 previous=$(gh release list --exclude-drafts --limit 100 --json tagName \
   --jq '[.[].tagName | select(startswith("litteroi-"))][0] // empty')
 git fetch --quiet --tags origin
-notes=$(git log --format='- %s' "${previous:+$previous..}HEAD" -- .)
+notes=$(git log --format='- %s' "${previous:+$previous..}HEAD" -- :/)
 
 team=$(sed -n 's/^DEVELOPMENT_TEAM *= *//p' App/Signing.local.xcconfig)
 version=$(sed -n 's/^ *MARKETING_VERSION: *"\(.*\)"/\1/p' App/project.yml | head -1)
