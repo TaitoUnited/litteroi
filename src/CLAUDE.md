@@ -74,7 +74,11 @@ repository's root.
   warning, by `page` too.
   `litteroi-cli words <meeting folder>`
   adds word times to a `transcript.json` from before they were kept, by transcribing the meeting
-  again without changing its text. `litteroi-cli page <meeting folder>`
+  again without changing its text. `litteroi-cli retime <meeting folder>` puts a call recorded
+  before 7.12.2026, whose call track started late and ran short of the mic, back in time: it pads
+  the call track's start and moves the call's lines in the transcript, `korjattu.md` and the times
+  `muistio.md` and `kysymykset.md` cite, unless the tracks show the loss lay elsewhere
+  (docs/design.md). `litteroi-cli page <meeting folder>`
   writes the meeting's `palaveri.html`, whose timestamps play the meeting in Firefox and whose form
   copies the answers to `kysymykset.md` as a prompt, then `vastattavat.html` beside the meeting
   folders with the questions of every meeting that has a `kysymykset.md`, and prints both

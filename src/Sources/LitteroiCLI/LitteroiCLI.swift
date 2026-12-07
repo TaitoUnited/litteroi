@@ -7,7 +7,7 @@ struct LitteroiCLI: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "litteroi-cli",
         abstract: "Litteroi suomenkielisen palaverin äänitiedostoista.",
-        subcommands: [Transcribe.self, TranscribePending.self, Live.self, Words.self, Names.self, Speakers.self, Status.self, Page.self, Export.self, Shot.self, PDF.self],
+        subcommands: [Transcribe.self, TranscribePending.self, Live.self, Words.self, Retime.self, Names.self, Speakers.self, Status.self, Page.self, Export.self, Shot.self, PDF.self],
         defaultSubcommand: Transcribe.self
     )
 }
@@ -189,6 +189,19 @@ struct Words: AsyncParsableCommand {
         try timed.writeJSON(to: meeting.transcriptJSON)
         let found = timed.utterances.filter { $0.words != nil }.count
         print("Sanojen ajat \(found) puheenvuorolle \(timed.utterances.count):stä: \(meeting.transcriptJSON.path)")
+    }
+}
+
+struct Retime: ParsableCommand {
+    static let configuration = CommandConfiguration(
+        abstract: "Korjaa ennen 7.12.2026 nauhoitetun puhelun ajoituksen. Puhelun raita alkoi silloin myöhässä ja jäi mikrofonin raitaa lyhyemmäksi, joten puhelun puhe kuului liian aikaisin. Lisää puhelun raidan alkuun puuttuvan hiljaisuuden ja siirtää puhelun puheenvuorot yhtä paljon myöhemmäksi tiedostoissa transcript.json, transcript.md, korjattu.md, muistio.md ja kysymykset.md. Tulostaa siirron ja sen, kuinka paljon puheenvuorot menevät päällekkäin ennen sitä ja sen jälkeen, ja jättää palaverin ennalleen, jos siirto lisäisi päällekkäisyyttä."
+    )
+
+    @Argument(help: "Litteroitu palaverikansio.")
+    var folder: String
+
+    func run() throws {
+        try LateCallStart.retime(MeetingFolder(url: URL(filePath: folder))) { print($0) }
     }
 }
 

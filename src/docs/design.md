@@ -26,6 +26,20 @@
   7.12. and 30.9 s on 19.11., and its words came seconds early beside the mic's: in the 3.12. call
   whose call track was 3.2 s short, the user's "Eihän silleen. Joo." fell in the middle of the
   sentence it answered, and the user wrote "wtf äänet ei kyl oo nyt oikeessa järkässä tässä".
+- `litteroi-cli retime` puts such a call back in time: it pads the call track's start with the
+  silence it lost and moves the call's lines by as much, in the transcript, `korjattu.md` and the
+  times `muistio.md` and `kysymykset.md` cite. Both tracks stopped together, so the loss lies at
+  the start: the user's words overlapped the call's least with the call moved 3.4 s on 3.12.,
+  4.0 s on 30.11. and 28.3 s on 19.11., against shortfalls of 3.2 s, 3.2 s and 30.9 s. A loss
+  later in the call would move only part of it, so the command leaves the meeting alone when the
+  move puts the user's words more over the call's, or when the tracks' levels, compared as for the
+  room on the call below, put the call ahead of the mic by more than 2 s under its shortfall or
+  1.5 s over it. A shortfall under 1 s is left as within the new recorder's gaps, and one over
+  10 s and a tenth of the recording as a track at the wrong rate. A time `muistio.md` cites where
+  both a moved line and an unmoved one start stays and is named. On 7.12.2026 it moved the lines
+  of the calls of 19.11. at 10:01, 30.11. at 13:57 and 3.12. at 15:00, and padded the call tracks
+  of the room meetings of 30.11. and 7.12., whose transcripts are of the mic. The PDFs shared
+  before that keep the old times.
 - The call track is read at the aggregate device's sample rate, not the rate the tap reports.
   AirPods in their call profile run at 24 kHz while the tap reports 48 kHz, so Signal calls
   recorded before 10.11.2026 play at double speed. `litteroi-cli transcribe` warns when a call
@@ -292,7 +306,12 @@
   from speech. Words under 12 dB above the track's hiss, its quietest tenth, set no gain and take
   the lower of the gains around them, since Whisper makes up lines in a silence: in the meeting of
   16.11.2026 at 15:00, 11 of the user's 16 lines sat at the hiss's level. AVFoundation's own mix,
-  used until then, has a volume per track but nothing that follows the speech. Each question has
+  used until then, has a volume per track but nothing that follows the speech. Where both tracks
+  hold the room, the page plays one, the track the transcript came from, since the two together
+  play each voice twice about a second apart: the mic in a room meeting, whose call tracks of
+  30.11. and 7.12.2026 held the room again 1 s after it, by correlations up to 0.84, through
+  another device in the room, and the call where the room was on the call, which the tool checks
+  again in a transcript from before 6.12.2026, as that of the 3.12. check-in. Each question has
   a field for its answer, with none for
   glossary terms or other notes since the user asked them gone, and a button copies the answers as a prompt for the skill,
   numbered as the questions are. The page keeps them in Firefox's local storage meanwhile.

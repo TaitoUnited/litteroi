@@ -26,20 +26,36 @@ public enum MeetingMedia {
         }
     }
 
-    /// Both tracks as one, the mic raised where the transcript's words on it are faint.
+    /// The tracks `playback` picks as one, the mic raised where the transcript's words on it are
+    /// faint.
     static func mix(_ meeting: MeetingFolder) throws -> [Float] {
         func samples(_ track: URL) throws -> [Float]? {
             FileManager.default.fileExists(atPath: track.path) ? try AudioProcessor.loadAudioAsFloatArray(fromPath: track.path) : nil
         }
         let call = try samples(meeting.call)
         guard var mic = try samples(meeting.mic) else { return call ?? [] }
-        if let transcript = try? Transcript.read(meeting.transcriptJSON) {
+        let transcript = try? Transcript.read(meeting.transcriptJSON)
+        let playback = call.map { playback(transcript, mic: mic, call: $0) } ?? .mic
+        if playback == .call, let call { return Levelling.limited(call) }
+        if let transcript {
             mic = Levelling.raised(mic, speech: micSpeech(of: transcript, call: call))
         }
-        guard let call else { return Levelling.limited(mic) }
+        guard playback == .both, let call else { return Levelling.limited(mic) }
         let length = max(mic.count, call.count)
         func padded(_ track: [Float]) -> [Float] { track + [Float](repeating: 0, count: length - track.count) }
         return Levelling.limited(vDSP.add(padded(mic), padded(call)))
+    }
+
+    enum Playback { case both, mic, call }
+
+    /// One track where both hold the same voices, which together would play each of them twice.
+    /// A room meeting was transcribed from the mic, and the call tracks of 30.11. and 7.12.2026
+    /// held the room again about a second after it, through another device in the room. A room
+    /// on the call was transcribed from the call, and a transcript from before 6.12.2026 does not
+    /// say so, as that of the 3.12.2026 check-in did not, so the tracks are compared again.
+    static func playback(_ transcript: Transcript?, mic: [Float], call: [Float]) -> Playback {
+        if transcript?.room != nil { return .mic }
+        return transcript?.roomOnCall != nil || RoomOnCall(mic: mic, call: call).found ? .call : .both
     }
 
     /// When the lines that come from the mic track were said: the user's own beside a call, every

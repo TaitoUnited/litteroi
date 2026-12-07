@@ -203,7 +203,9 @@ enough as recorded. On 23.11.2026 three people sat around one MacBook and the mi
 so faintly that the page's speech measured -58 to -68 dB: the user heard nothing, and the mix was
 raised by hand that day. No reply measures or mixes the audio by hand now. A page written before
 the build of 23.11.2026 keeps its old mix until its `palaveri.m4a` is deleted and the page written
-again.
+again. Where both tracks hold the room, the page plays only the track its transcript came from:
+the mic in a room meeting and the call where the room was on the call, since the two together play
+each voice twice about a second apart.
 
 ## The meeting's name
 
