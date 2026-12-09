@@ -194,14 +194,14 @@ struct Words: AsyncParsableCommand {
 
 struct Retime: ParsableCommand {
     static let configuration = CommandConfiguration(
-        abstract: "Korjaa ennen 7.12.2026 nauhoitetun puhelun ajoituksen. Puhelun raita alkoi silloin myöhässä ja jäi mikrofonin raitaa lyhyemmäksi, joten puhelun puhe kuului liian aikaisin. Lisää puhelun raidan alkuun puuttuvan hiljaisuuden ja siirtää puhelun puheenvuorot yhtä paljon myöhemmäksi tiedostoissa transcript.json, transcript.md, korjattu.md, muistio.md ja kysymykset.md. Tulostaa siirron ja sen, kuinka paljon puheenvuorot menevät päällekkäin ennen sitä ja sen jälkeen, ja jättää palaverin ennalleen, jos siirto lisäisi päällekkäisyyttä."
+        abstract: "Korjaa puhelun ajoituksen, kun puhelun raita on eri mittainen kuin mikrofonin raita. Ennen 7.12.2026 puhelun raita alkoi myöhässä ja jäi lyhyemmäksi, joten puhelun puhe kuului liian aikaisin: komento lisää raidan alkuun puuttuvan hiljaisuuden. 7.12.2026 käyttöön otettu nauhuri saattoi kirjoittaa laitteen vaihtuessa liikaa hiljaisuutta, jolloin raita on pidempi ja puhe kuuluu sen jälkeen liian myöhään: komento poistaa ylimääräisen hiljaisuuden siitä hiljaisesta kohdasta, jonka poisto vähentää päällekkäisyyttä eniten. Siirtää puhelun puheenvuorot yhtä paljon tiedostoissa transcript.json, transcript.md, korjattu.md, muistio.md ja kysymykset.md. Tulostaa siirron ja sen, kuinka paljon puheenvuorot menevät päällekkäin ennen sitä ja sen jälkeen, ja jättää palaverin ennalleen, jos siirto lisäisi päällekkäisyyttä."
     )
 
     @Argument(help: "Litteroitu palaverikansio.")
     var folder: String
 
     func run() throws {
-        try LateCallStart.retime(MeetingFolder(url: URL(filePath: folder))) { print($0) }
+        try CallTrackShift.retime(MeetingFolder(url: URL(filePath: folder))) { print($0) }
     }
 }
 

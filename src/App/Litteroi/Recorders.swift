@@ -146,7 +146,10 @@ final class MicRecorder: @unchecked Sendable {
 /// Each cycle goes where its host time falls on the mic track's clock, after silence for a gap.
 /// Written one after another, the call track started late and lost the cycles skipped while a
 /// device changed: it was 3.2 s shorter than the mic track on 3.12.2026 and 10.9 s on 7.12.2026,
-/// and its words came early by about as much beside the mic's.
+/// and its words came early by about as much beside the mic's. A host time is never taken past
+/// the clock: in the 7.12.2026 15:35 call the track got 16.4 s more silence than the mic's gap
+/// where the devices changed 11 s in, as if the cycles after it came stamped that far ahead, and
+/// the call's words came late.
 final class SystemAudioRecorder {
     let writer: TrackWriter
     private let startHostTime: UInt64
@@ -157,6 +160,8 @@ final class SystemAudioRecorder {
     /// Read and written on `queue` only, by the IO proc and the format listeners.
     private var format: AVAudioFormat?
     private var formatListener: AudioObjectPropertyListenerBlock?
+    /// Read and written on `queue` only, by the IO proc.
+    private var loggedAhead = false
 
     /// `startHostTime` is the mic track's first second.
     init(url: URL, startHostTime: UInt64) throws {
@@ -166,6 +171,18 @@ final class SystemAudioRecorder {
 
     private func second(atHostTime hostTime: UInt64) -> TimeInterval {
         AVAudioTime.seconds(forHostTime: hostTime) - AVAudioTime.seconds(forHostTime: startHostTime)
+    }
+
+    /// The second of the track a cycle was heard at, by its host time, but no later than now.
+    private func second(of time: AudioTimeStamp) -> TimeInterval? {
+        guard time.mFlags.contains(.hostTimeValid) else { return nil }
+        let now = second(atHostTime: mach_absolute_time())
+        let stamped = second(atHostTime: time.mHostTime)
+        if stamped > now + TrackWriter.gapTolerance, !loggedAhead {
+            loggedAhead = true
+            NSLog("Litteroi: call cycle stamped \(Int(stamped - now)) s ahead of the clock at \(Int(now)) s, written at the clock")
+        }
+        return min(stamped, now)
     }
 
     func start() throws {
@@ -206,8 +223,7 @@ final class SystemAudioRecorder {
 
         try CoreAudio.check(AudioDeviceCreateIOProcIDWithBlock(&procID, aggregateID, queue) { [weak self] _, input, time, _, _ in
             guard let self, let format = self.format else { return }
-            let second = time.pointee.mFlags.contains(.hostTimeValid) ? self.second(atHostTime: time.pointee.mHostTime) : nil
-            try? self.writer.append(input, format: format, at: second)
+            try? self.writer.append(input, format: format, at: self.second(of: time.pointee))
         }, "AudioDeviceCreateIOProcIDWithBlock")
         try CoreAudio.check(AudioDeviceStart(aggregateID, procID), "AudioDeviceStart")
     }

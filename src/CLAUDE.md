@@ -78,7 +78,10 @@ repository's root.
   before 7.12.2026, whose call track started late and ran short of the mic, back in time: it pads
   the call track's start and moves the call's lines in the transcript, `korjattu.md` and the times
   `muistio.md` and `kysymykset.md` cite, unless the tracks show the loss lay elsewhere
-  (docs/design.md). `litteroi-cli page <meeting folder>`
+  (docs/design.md). A call track 1 s or more longer than the mic, as the recorder of 7.12.2026
+  could leave after a device change, gets its excess cut out of the recorder's padding where the
+  cut puts the user's words least over the call's, and the call's lines after it move as much
+  earlier. `litteroi-cli page <meeting folder>`
   writes the meeting's `palaveri.html`, whose timestamps play the meeting in Firefox and whose form
   copies the answers to `kysymykset.md` as a prompt, then `vastattavat.html` beside the meeting
   folders with the questions of every meeting that has a `kysymykset.md`, and prints both

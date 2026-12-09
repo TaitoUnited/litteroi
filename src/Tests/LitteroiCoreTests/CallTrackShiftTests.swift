@@ -8,13 +8,13 @@ private let second = 16_000
 
 @Test func takesAShortCallTrackAsOneThatStartedLate() {
     // 3.12.2026 15:00: the call track was 3.2 s shorter than the mic.
-    #expect(LateCallStart(mic: 2_275_800 * second / 1000, call: 2_272_600 * second / 1000)?.seconds == 3.2)
-    #expect(LateCallStart(mic: 1_721_500 * second / 1000, call: 1_690_600 * second / 1000)?.seconds == 30.9)
-    #expect(LateCallStart(mic: 417 * second, call: 416 * second + second / 2) == nil)
-    #expect(LateCallStart(mic: 600 * second, call: 600 * second) == nil)
-    #expect(LateCallStart(mic: 600 * second, call: 610 * second) == nil)
+    #expect(CallTrackShift(mic: 2_275_800 * second / 1000, call: 2_272_600 * second / 1000)?.seconds == 3.2)
+    #expect(CallTrackShift(mic: 1_721_500 * second / 1000, call: 1_690_600 * second / 1000)?.seconds == 30.9)
+    #expect(CallTrackShift(mic: 417 * second, call: 416 * second + second / 2) == nil)
+    #expect(CallTrackShift(mic: 600 * second, call: 600 * second) == nil)
+    #expect(CallTrackShift(mic: 600 * second, call: 610 * second) == nil)
     // A call track at half the length was recorded at the wrong rate.
-    #expect(LateCallStart(mic: 3814 * second, call: 1907 * second) == nil)
+    #expect(CallTrackShift(mic: 3814 * second, call: 1907 * second) == nil)
 }
 
 @Test func movesTheCallsLinesLaterAndLeavesTheUsersOwn() {
@@ -23,8 +23,8 @@ private let second = 16_000
         Utterance(speaker: "Puhuja 1", start: 8.5, end: 10, text: "Moro!", words: [Word(start: 8.5, end: 10, text: "Moro!")]),
         Utterance(speaker: "Minä", start: 11, end: 12, text: "Mitenkä voit?"),
     ])
-    let late = LateCallStart(samples: 3 * second)
-    let fromCall = LateCallStart.fromCall(transcript, callHasSound: true, own: ["Minä"])
+    let late = CallTrackShift(samples: 3 * second)
+    let fromCall = CallTrackShift.fromCall(transcript, callHasSound: true, own: ["Minä"])
     #expect(fromCall == [false, true, false])
 
     let shifted = late.shifted(transcript, fromCall: fromCall)
@@ -36,11 +36,11 @@ private let second = 16_000
 
     var room = transcript
     room.room = "Huonepalaveri: ..."
-    #expect(LateCallStart.fromCall(room, callHasSound: true, own: ["Minä"]) == [false, false, false])
+    #expect(CallTrackShift.fromCall(room, callHasSound: true, own: ["Minä"]) == [false, false, false])
     var onCall = transcript
     onCall.roomOnCall = "Huone puhelussa: ..."
-    #expect(LateCallStart.fromCall(onCall, callHasSound: true, own: ["Minä"]) == [true, true, true])
-    #expect(LateCallStart.fromCall(transcript, callHasSound: false, own: ["Minä"]) == [false, false, false])
+    #expect(CallTrackShift.fromCall(onCall, callHasSound: true, own: ["Minä"]) == [true, true, true])
+    #expect(CallTrackShift.fromCall(transcript, callHasSound: false, own: ["Minä"]) == [false, false, false])
 }
 
 @Test func findsTheUsersWordsLeastOverTheCallsWhenTheCallMovesByItsShortfall() {
@@ -50,9 +50,9 @@ private let second = 16_000
         Utterance(speaker: "Minä", start: 6.5, end: 9, text: "Vastaus."),
         Utterance(speaker: "Puhuja 1", start: 6.5, end: 9, text: "Jatko."),
     ])
-    let fromCall = LateCallStart.fromCall(transcript, callHasSound: true, own: ["Minä"])
-    #expect(LateCallStart.overlap(transcript, fromCall: fromCall, shift: 0) > 2)
-    #expect(LateCallStart.overlap(transcript, fromCall: fromCall, shift: 3) == 0)
+    let fromCall = CallTrackShift.fromCall(transcript, callHasSound: true, own: ["Minä"])
+    #expect(CallTrackShift.overlap(transcript, fromCall: fromCall, shift: 0) > 2)
+    #expect(CallTrackShift.overlap(transcript, fromCall: fromCall, shift: 3) == 0)
 }
 
 @Test func findsTheCallTrackAheadOfTheMicByItsShortfallWhereTheMicHeardTheSpeakers() {
@@ -71,7 +71,7 @@ private let second = 16_000
     voice = Array(voice.prefix(120 * second))
     let mic = [Float](repeating: 0, count: second / 5) + voice.dropLast(second / 5).map { 0.3 * $0 }
     let call = Array(voice.dropFirst(3 * second))
-    let ahead = LateCallStart.aheadOfMic(mic: mic, call: call, upTo: 3)
+    let ahead = CallTrackShift.aheadOfMic(mic: mic, call: call, upTo: 3)
     #expect(ahead.count >= 3)
     #expect(ahead.allSatisfy { abs($0 - 3.2) < 0.05 })
 }
@@ -91,7 +91,7 @@ private let second = 16_000
         [00:02:00] **Emma Pösö:** Rivi, jonka Claude jakoi kahtia.
 
         """
-    let late = LateCallStart(samples: 3 * second + second / 5)
+    let late = CallTrackShift(samples: 3 * second + second / 5)
     let moved = late.moved(corrected: corrected, moves: ["00:00:08": "00:00:11", "00:01:19": "00:01:22"]) { $0 != "Akira" }
     #expect(moved.text == """
         # 2026-12-03-1500
@@ -109,7 +109,7 @@ private let second = 16_000
         """)
     #expect(moved.times == ["00:01:19": "00:01:22", "00:02:00": "00:02:03"])
     #expect(moved.split == ["00:00:08"])
-    #expect(LateCallStart.retimed("Emma kysyi (00:00:08, 00:01:19).", by: moved.times) == "Emma kysyi (00:00:08, 00:01:22).")
+    #expect(CallTrackShift.retimed("Emma kysyi (00:00:08, 00:01:19).", by: moved.times) == "Emma kysyi (00:00:08, 00:01:22).")
 }
 
 @Test func padsTheCallTrackWithSilenceAndKeepsItsDates() throws {
@@ -129,7 +129,7 @@ private let second = 16_000
     try FileManager.default.setAttributes([.creationDate: created, .modificationDate: modified], ofItemAtPath: url.path)
     let before = try AudioProcessor.loadAudioAsFloatArray(fromPath: url.path)
 
-    try LateCallStart(samples: second / 2).pad(url)
+    try CallTrackShift(samples: second / 2).apply(to: url)
 
     let after = try AudioProcessor.loadAudioAsFloatArray(fromPath: url.path)
     #expect(after.count == before.count + second / 2)
@@ -139,6 +139,91 @@ private let second = 16_000
     #expect(dates.creationDate == created)
     #expect(dates.contentModificationDate == modified)
     #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path) == ["call.caf"])
+}
+
+@Test func cutsALongCallTracksExcessFromARunOfZerosWithSoundAfterIt() {
+    let sound = [Float](repeating: 0.1, count: second)
+    let zeros = { (seconds: Int) in [Float](repeating: 0, count: seconds * second) }
+    // 7.12.2026 15:35: 17.8 s of zeros 11 s in, where the gap had lasted 1.4 s.
+    let call = sound + zeros(3) + sound + zeros(1) + sound + zeros(5)
+    #expect(CallTrackShift.cuts(mic: call.count - 2 * second, call: call) == [CallTrackShift(samples: -2 * second, from: 4 * second)])
+    #expect(CallTrackShift.cuts(mic: call.count - second / 2, call: call).isEmpty)
+    #expect(CallTrackShift.cuts(mic: call.count - 4 * second, call: call).isEmpty)
+    #expect(CallTrackShift.cuts(mic: call.count, call: call).isEmpty)
+}
+
+@Test func movesOnlyTheCallsLinesAfterTheCutEarlier() {
+    // The call's "Kyllä." answered the user at 5 s, but came 10 s late after a gap at 3 s.
+    let transcript = Transcript(utterances: [
+        Utterance(speaker: "Puhuja 1", start: 1, end: 2, text: "Moi!"),
+        Utterance(speaker: "Minä", start: 3, end: 5, text: "Onko selvä?"),
+        Utterance(speaker: "Minä", start: 15, end: 16, text: "Hyvä."),
+        Utterance(speaker: "Puhuja 1", start: 15.2, end: 15.8, text: "Kyllä."),
+    ])
+    let cut = CallTrackShift(samples: -10 * second, from: 13 * second)
+    let fromCall = CallTrackShift.fromCall(transcript, callHasSound: true, own: ["Minä"])
+    #expect(CallTrackShift.overlap(transcript, fromCall: fromCall, shift: 0) > 0.5)
+    #expect(CallTrackShift.overlap(transcript, fromCall: fromCall, shift: cut.seconds, from: cut.fromSeconds) == 0)
+
+    let shifted = cut.shifted(transcript, fromCall: fromCall)
+    #expect(shifted.utterances.map(\.text) == ["Moi!", "Onko selvä?", "Kyllä.", "Hyvä."])
+    #expect(shifted.utterances[2].start == 5.2)
+    #expect(cut.moves(transcript, fromCall: fromCall) == ["00:00:15": "00:00:05"])
+
+    let moved = cut.moved(corrected: """
+        [00:00:01] **Puhuja 1:** Moi!
+
+        [00:00:03] **Akira:** Onko selvä?
+
+        [00:00:15] **Akira:** Hyvä.
+
+        [00:00:15] **Puhuja 1:** Kyllä.
+
+        [00:00:20] **Puhuja 1:** Rivi, jota ei ole litteroinnissa.
+
+        """, moves: cut.moves(transcript, fromCall: fromCall)) { $0 != "Akira" }
+    #expect(moved.text == """
+        [00:00:01] **Puhuja 1:** Moi!
+
+        [00:00:03] **Akira:** Onko selvä?
+
+        [00:00:05] **Puhuja 1:** Kyllä.
+
+        [00:00:10] **Puhuja 1:** Rivi, jota ei ole litteroinnissa.
+
+        [00:00:15] **Akira:** Hyvä.
+
+        """)
+}
+
+@Test func takesSilenceOutOfTheCallTrackBeforeTheCutAndKeepsItsDates() throws {
+    let folder = FileManager.default.temporaryDirectory.appending(path: "litteroi-tests-\(UUID().uuidString)")
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    let url = folder.appending(path: "call.caf")
+    let writer = try TrackWriter(url: url)
+    let buffer = AVAudioPCMBuffer(pcmFormat: TrackWriter.format, frameCapacity: AVAudioFrameCount(second))!
+    buffer.frameLength = AVAudioFrameCount(second)
+    for index in 0..<second {
+        buffer.floatChannelData![0][index] = 0.5 * sin(Float(index) / 10)
+    }
+    try writer.append(buffer)
+    try writer.padSilence(until: 4)
+    try writer.append(buffer)
+    writer.close()
+    let created = Date(timeIntervalSince1970: 1_796_302_800)
+    try FileManager.default.setAttributes([.creationDate: created, .modificationDate: created], ofItemAtPath: url.path)
+    let before = try AudioProcessor.loadAudioAsFloatArray(fromPath: url.path)
+
+    try CallTrackShift(samples: -2 * second, from: 4 * second).apply(to: url)
+
+    let after = try AudioProcessor.loadAudioAsFloatArray(fromPath: url.path)
+    #expect(after.count == before.count - 2 * second)
+    #expect(Array(after.prefix(2 * second)) == Array(before.prefix(2 * second)))
+    #expect(Array(after.suffix(second)) == Array(before.suffix(second)))
+    #expect(after[(second + 1)..<(2 * second)].allSatisfy { $0 == 0 })
+    let dates = try url.resourceValues(forKeys: [.creationDateKey, .contentModificationDateKey])
+    #expect(dates.creationDate == created)
+    #expect(dates.contentModificationDate == created)
 }
 
 @Test func playsTheTrackTheTranscriptCameFromWhenBothHoldTheRoom() {

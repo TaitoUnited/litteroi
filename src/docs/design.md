@@ -40,6 +40,18 @@
   of the calls of 19.11. at 10:01, 30.11. at 13:57 and 3.12. at 15:00, and padded the call tracks
   of the room meetings of 30.11. and 7.12., whose transcripts are of the mic. The PDFs shared
   before that keep the old times.
+- The recorder of 7.12.2026 could run a call track long instead. In the 15:35 call that day the
+  devices changed 11 s in and the mic gave nothing for 1.4 s, but the call track got 17.8 s of
+  silence there and ran 16.4 s longer than the mic, so the first cycles after the change must
+  have come stamped 16.4 s ahead of the clock. Every line of the call after the gap came late,
+  and the user heard the voices out of step. The recorder now takes no host time past the clock
+  and logs the first that lies ahead. `litteroi-cli retime` takes the excess of a call track
+  1 s or more longer than the mic out of a run of exact zeros at least as long with sound after it,
+  the recorder's padding, where the cut puts the user's words least over the call's, and moves
+  the call's lines after it as much earlier. It refuses when no such run exists or no cut lessens
+  the overlap. In that call the overlap fell from 34.7 s to 11.3 s, a question of the call moved
+  into the 9 s pause of the user's that it had filled, and the user's thanks came right after the
+  call's promise they answered.
 - The call track is read at the aggregate device's sample rate, not the rate the tap reports.
   AirPods in their call profile run at 24 kHz while the tap reports 48 kHz, so Signal calls
   recorded before 10.11.2026 play at double speed. `litteroi-cli transcribe` warns when a call
