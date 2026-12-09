@@ -71,6 +71,18 @@ The tool is `~/Applications/Litteroi.app/Contents/MacOS/litteroi-cli`.
    user's own lines are missing from then on. From the build of 19.11.2026 on, the app starts the
    mic again and fills the gap with silence, so such a gap shows as a stretch of zeros instead.
 
+   Then put each transcribed meeting's call track in step with its mic track before step 4 reads
+   it. This leaves a call track within 1 s of the mic's length as it is, and moves one that started
+   late or got too much silence, with the call's lines in the transcript. The reply names each
+   meeting it moved and by how much, and each it refused, whose questions then play the call's
+   lines at times that may be off. On 9.12.2026 the user heard the voices of a huddle of 7.12. out
+   of step on the answer page, whose call track ran 16.4 s long, and wrote "tässä huomaa taas että
+   nuo äänet on epäsynkassa":
+
+   ```bash
+   ~/Applications/Litteroi.app/Contents/MacOS/litteroi-cli retime ~/Litteroi/<meeting>
+   ```
+
 4. Read each `litteroitu` meeting's `transcript.md`, its `nimet-ruudulla.txt` and
    `puhujat-ruudulla.txt` when it has them, and `~/Litteroi/sanasto.txt`, name the meeting as
    below and write `korjattu.md`, with the
