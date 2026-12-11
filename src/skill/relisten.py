@@ -78,8 +78,10 @@ def relisten(meeting):
     for t, sec, speaker, text, _ in lines:
         here = [u for u in utts if int(u['start']) == sec]
         whisper = ' | '.join(f"{u['speaker']}: {u['text']}" for u in here)
-        a = min((u['start'] for u in here), default=sec) - 1.0
-        b = max((u['end'] for u in here), default=sec + 3) + 1.0
+        spans = [(w['start'], w['end']) for u in here for w in u.get('words', [])] \
+            or [(u['start'], u['end']) for u in here]
+        a = min((s for s, _ in spans), default=sec) - 1.0
+        b = max((e for _, e in spans), default=sec + 3) + 1.0
         clips.append((t, speaker, text, whisper, max(a, 0.0), b))
     tracks = [n for n in ('mic', 'call') if os.path.exists(os.path.join(meeting, f'{n}.caf'))]
     tracks = [n for n in tracks if n == 'mic' or has_sound(os.path.join(meeting, f'{n}.caf'))]
