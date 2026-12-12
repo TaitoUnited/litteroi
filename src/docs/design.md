@@ -537,6 +537,14 @@
 - The turns make more and shorter windows, and Whisper encodes 30 s for each: a 5-minute Finnish
   podcast clip with two speakers took 129 s instead of 120 s on an M5 MacBook Air, with about
   as many errors, in different places.
+- Whisper pads each window to 30 s and can time words in the padding, past the window's own
+  audio. In the weekly of 10.12.2026 a call window that ended at 369.7 s gave a "Thank you." at
+  395.9 s. It took the label of the speaker talking then and was joined to that speaker's words of
+  the next window, said at 376 s to 387 s, before the lines were sorted by start, so those words
+  sat at the end of a line that starts at 392.8 s and ends at 387.2 s. The mic track of that
+  meeting had 31 words in 11 windows timed 28 s to 30 s after their window's start, past its end.
+  Every word time now stops at the end of its window, which keeps a track's words in the order of
+  its windows.
 - The meeting's language is the one most of its speech is in, Finnish on a tie. A window Whisper
   names as another language, or one under 5 s, too short to tell from, is transcribed again in
   the meeting's language when it came out in another.

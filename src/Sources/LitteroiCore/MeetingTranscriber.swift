@@ -163,8 +163,7 @@ public struct MeetingTranscriber {
         }
     }
 
-    /// Whisper can time a short piece of a chunk after the next chunk starts, so the lines are
-    /// sorted before a speaker's neighbouring lines are joined.
+    /// The lines of both tracks sorted by start before a speaker's neighbouring lines are joined.
     static func inTimeOrder(_ utterances: [Utterance]) -> [Utterance] {
         SpeakerLabels.merged(utterances.sorted { $0.start < $1.start })
     }
@@ -210,12 +209,33 @@ public struct MeetingTranscriber {
                     trackWindows[index] = result
                 }
             }
-            results.append(VADAudioChunker().updateSeekOffsetsForResults(
-                chunkedResults: trackWindows.map { .success($0) },
-                audioChunks: track.chunks
-            ))
+            results.append(Self.inMeetingTime(trackWindows, of: track.chunks))
         }
         return (results, language)
+    }
+
+    /// Each window's results at the meeting's seconds. Whisper pads a window to 30 s and can time
+    /// words in the padding, past the window's audio and among the words of later windows, so
+    /// every time stops at its window's end, which keeps a track's words in the order of its windows.
+    static func inMeetingTime(_ windows: [[TranscriptionResult]], of chunks: [AudioChunk]) -> [TranscriptionResult] {
+        for (results, chunk) in zip(windows, chunks) {
+            let end = seconds(chunk)
+            for result in results {
+                result.segments = result.segments.map { segment in
+                    var segment = segment
+                    segment.start = min(segment.start, end)
+                    segment.end = min(segment.end, end)
+                    segment.words = segment.words?.map { word in
+                        var word = word
+                        word.start = min(word.start, end)
+                        word.end = min(word.end, end)
+                        return word
+                    }
+                    return segment
+                }
+            }
+        }
+        return VADAudioChunker().updateSeekOffsetsForResults(chunkedResults: windows.map { .success($0) }, audioChunks: chunks)
     }
 
     static func mainLanguage(of windows: [(language: String?, seconds: Float)]) -> Language {
@@ -329,7 +349,7 @@ public struct MeetingTranscriber {
         return try await speakerKit.diarize(audioArray: audio)
     }
 
-    private static func labelled(_ results: [TranscriptionResult], by diarization: DiarizationResult, in language: Language) -> [Utterance] {
+    static func labelled(_ results: [TranscriptionResult], by diarization: DiarizationResult, in language: Language) -> [Utterance] {
         SpeakerLabels.utterances(from: diarization.addSpeakerInfo(to: results).flatMap { $0 }, in: language)
     }
 }
