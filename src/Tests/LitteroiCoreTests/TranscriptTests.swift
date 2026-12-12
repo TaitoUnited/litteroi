@@ -59,7 +59,7 @@ import WhisperKit
     ])
 }
 
-@Test func keepsWordsWhisperTimedPastAWindowsEndInsideTheWindow() {
+@Test func dropsWordsWhisperTimedPastAWindowsEnd() {
     func segment(_ start: Float, _ words: [String]) -> TranscriptionSegment {
         let timings = words.enumerated().map { index, word in
             WordTiming(word: " " + word, tokens: [], start: start + Float(index), end: start + Float(index) + 0.9, probability: 1)
@@ -73,25 +73,29 @@ import WhisperKit
         AudioChunk(seekOffsetIndex: start * 16_000, audioSamples: Array(repeating: 0, count: seconds * 16_000))
     }
     // As on 10.12.2026: the first window is 10 s long, and Whisper timed "Thank you." 39 s into it.
+    // The last window is 14 s long, and its "Kiitos." starts at its end.
     let results = MeetingTranscriber.inMeetingTime(
         [window([segment(1, ["Eka", "lause."]), segment(39, ["Thank", "you."])]),
-         window([segment(2, ["Toinen", "lause."])]),
-         window([segment(1, ["Kolmas", "lause."]), segment(12, ["Joo."])])],
-        of: [chunk(from: 0, seconds: 10), chunk(from: 10, seconds: 20), chunk(from: 30, seconds: 15)]
+         window([segment(2, ["Toinen", "lause."]), segment(19.5, ["Loppu."])]),
+         window([segment(1, ["Kolmas", "lause."]), segment(12, ["Joo", "vaan.", "Kiitos."])])],
+        of: [chunk(from: 0, seconds: 10), chunk(from: 10, seconds: 20), chunk(from: 30, seconds: 14)]
     )
-    let speech: [(speaker: Int, start: Float, end: Float)] = [(0, 0, 4), (1, 11, 15), (1, 30, 43)]
-    let diarization = DiarizationResult(speakerCount: 2, totalFrames: 4500, frameRate: 100, segments: speech.map {
+    let speech: [(speaker: Int, start: Float, end: Float)] = [(0, 0, 4), (1, 11, 44)]
+    let diarization = DiarizationResult(speakerCount: 2, totalFrames: 4400, frameRate: 100, segments: speech.map {
         SpeakerSegment(speaker: .speakerId($0.speaker), startTime: $0.start, endTime: $0.end, frameRate: 100)
     })
     let lines = MeetingTranscriber.inTimeOrder(MeetingTranscriber.labelled(results, by: diarization, in: .fi))
     #expect(lines.map(\.speaker) == ["Puhuja 1", "Puhuja 2"])
-    #expect(lines.map(\.text) == ["Eka lause. Thank you.", "Toinen lause. Kolmas lause. Joo."])
+    #expect(lines.map(\.text) == ["Eka lause.", "Toinen lause. Loppu. Kolmas lause. Joo vaan."])
+    #expect(lines[1].words?[2] == Word(start: 29.5, end: 30, text: "Loppu."))
     for line in lines {
         let words = line.words ?? []
         #expect(words.map(\.start) == words.map(\.start).sorted())
         #expect(line.start == words.map(\.start).min())
         #expect(line.end == words.map(\.end).max())
     }
+    #expect(MeetingTranscriber.inTimeOrder(SpeakerLabels.ownPieces(from: results, in: .fi)).map(\.text)
+        == ["Eka lause. Toinen lause. Loppu. Kolmas lause. Joo vaan."])
 }
 
 @Test func keepsAWindowInTheOtherLanguageOnlyWhenWhisperCouldTell() {

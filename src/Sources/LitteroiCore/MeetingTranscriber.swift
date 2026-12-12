@@ -215,22 +215,28 @@ public struct MeetingTranscriber {
     }
 
     /// Each window's results at the meeting's seconds. Whisper pads a window to 30 s and can time
-    /// words in the padding, past the window's audio and among the words of later windows, so
-    /// every time stops at its window's end, which keeps a track's words in the order of its windows.
+    /// words in the padding, past the window's audio and among the words of later windows. No
+    /// sound lies under such a word, so one that starts at its window's end or later is dropped,
+    /// and one that ends past it ends there.
     static func inMeetingTime(_ windows: [[TranscriptionResult]], of chunks: [AudioChunk]) -> [TranscriptionResult] {
         for (results, chunk) in zip(windows, chunks) {
             let end = seconds(chunk)
             for result in results {
-                result.segments = result.segments.map { segment in
+                result.segments = result.segments.compactMap { segment in
                     var segment = segment
-                    segment.start = min(segment.start, end)
-                    segment.end = min(segment.end, end)
-                    segment.words = segment.words?.map { word in
-                        var word = word
-                        word.start = min(word.start, end)
-                        word.end = min(word.end, end)
-                        return word
+                    if let words = segment.words {
+                        let heard = words.filter { $0.start < end }
+                        guard !heard.isEmpty else { return nil }
+                        if heard.count < words.count { segment.text = heard.map(\.word).joined() }
+                        segment.words = heard.map { word in
+                            var word = word
+                            word.end = min(word.end, end)
+                            return word
+                        }
+                    } else if segment.start >= end {
+                        return nil
                     }
+                    segment.end = min(segment.end, end)
                     return segment
                 }
             }

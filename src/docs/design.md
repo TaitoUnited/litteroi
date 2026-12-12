@@ -542,9 +542,11 @@
   395.9 s. It took the label of the speaker talking then and was joined to that speaker's words of
   the next window, said at 376 s to 387 s, before the lines were sorted by start, so those words
   sat at the end of a line that starts at 392.8 s and ends at 387.2 s. The mic track of that
-  meeting had 31 words in 11 windows timed 28 s to 30 s after their window's start, past its end.
-  Every word time now stops at the end of its window, which keeps a track's words in the order of
-  its windows.
+  meeting had 31 words in 11 windows timed 28 s to 30 s after their window's start, past its end:
+  "Kiitos kun katsoit videon!" seven times, "All right." and "Joo." twice each and a lone full
+  stop. No sound lies under such a word, so a word that starts at its window's end or later is
+  dropped, and one that ends past it ends there, which keeps a track's words in the order of its
+  windows. A real word Whisper timed that late would be lost with them.
 - The meeting's language is the one most of its speech is in, Finnish on a tie. A window Whisper
   names as another language, or one under 5 s, too short to tell from, is transcribed again in
   the meeting's language when it came out in another.
