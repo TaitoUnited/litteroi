@@ -511,6 +511,13 @@ words, so nothing is lost.
   and is never translated: "lead you on or anything. pidä englanti engalntinä älä käännä toleen",
   the user answered on 7.12.2026 to a question that offered "Toivottavasti en ole johdatellut
   sinua harhaan" where a hearing gave "I hope I didn't lead you on anything".
+- A short English word or phrase that Whisper writes in a Finnish line, such as `Okay`, `Okay,
+  so`, `Yeah`, `Wow` or `Thank you`, is first read as Finnish by its sounds, as `Okay, so...` was
+  `Ainii joo`, and stays English only when a second hearing gives it too; otherwise it gets `[?]`
+  and a question, or goes when its line reads without it. "älä vaihda noin herkästi englanniks",
+  the user answered on 14.12.2026 to a question on the check-in of 10.12., whose `korjattu.md` had
+  kept Whisper's `Okay, so...`, `Wow, okay` and `Okay.` where nothing English was said; a second
+  hearing then turned that meeting's unasked `Yeah.` at 00:12:44 into `Joo. Joo.`
 - Keep the lines in their order, each with its timestamp, and never merge or split one. Leave out
   a line with nothing meaningful in it, as the user asked: what Whisper made up in a silence, such
   as "Kiitos kun katsoit videon!", "Amen" or "Thank you" on the user's own track, the words of
