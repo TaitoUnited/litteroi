@@ -1,6 +1,6 @@
 ---
 name: litteroi
-description: Finish Litteroi meetings: transcribe, name the speakers, rewrite in Finnish, write the minutes, draft the Slack share. Load when the user types litteroi or asks to finish, correct or summarise a Litteroi meeting.
+description: Finish Litteroi meetings: transcribe, name the speakers, rewrite in Finnish, write the minutes, make the PDF to share in Slack. Load when the user types litteroi or asks to finish, correct or summarise a Litteroi meeting.
 ---
 
 # Litteroi finish
@@ -660,12 +660,10 @@ whose screen showed no feature it talked about, gets no `kuvat.txt`. The reply n
 by its time and caption. The watcher deletes `kuvat/` with the videos after 14 days, so a PDF
 written after that warns that it found no frame and holds no pictures.
 
-The share is a post, or a reply in a thread, with the PDF attached, and its text is what the
-attendees should do, from the action items of `muistio.md`: one line per person, the name and that
-person's tasks, for a daily what they do that day. It has no line of the meeting's topics: "no need
-to give me number 2 anymore in future", the user said on 20.11.2026 about the step that gave such a
-line, and then "but you can tell what people should do today". A meeting with no action items is
-shared as the PDF alone.
+The share is a post, or a reply in a thread, with the PDF attached and no text drafted for it:
+"ei tarvii antaa tollasia tekstejä vaan filut riittää. pasteen ne", the user said on 14.12.2026,
+after a reply gave each attendee's tasks as lines to post with the PDFs of two meetings. Those
+lines had come from "but you can tell what people should do today" on 20.11.2026.
 
 The place is the one the project's memory names for the meeting, such as its note on meetings.
 Without one, search Slack, private channels and DMs included, for where the attendees talk, such
@@ -675,8 +673,7 @@ When the user answers that the series is shared nowhere, as for one client proje
 24.11.2026, the memory says so, and a meeting of that series ends at the project's copy, which
 keeps it as context: no PDF, no draft, and the reply asks nothing about a share.
 
-Draft it with the `slack-draft` skill, in the place's language and register. Lines of words
-alone need no clipboard, so the reply gives them in a `text` block. Litteroi tells no one else in
+Litteroi tells no one else in
 the call that it records, and the PDF's title page says the meeting was recorded, so the reply
 says that the user posts it only when the attendees are fine with that. The reply names the
 channel and the thread in words, and gives the PDF's `file://` address in a `text` block of its
