@@ -461,12 +461,12 @@ line's hearings into the meeting's `uudelleen.txt`:
 python3 -I ~/.claude/skills/litteroi/relisten.py ~/Litteroi/<meeting>
 ```
 
-It took 1 min 40 s for 9 lines of the check-in, so a meeting with dozens of marked lines waits
-for the user's go with the lid closed, as heavy Litteroi runs do. A reading two hearings share, or
-a hearing that fits its sentence where Whisper's first did not, settles its mark without a
-question, as `IT-osastolle` and `niiden purkkia` did in the check-in. A mic line that overlaps a
-call line in time and repeats its words is that call line heard in the room and stays out of
-`korjattu.md`. The question on a mark that stays gives the hearings that differ. Before the page
+It took 1 min 40 s for 9 lines of the check-in, so a meeting with dozens of marked lines waits for
+the user's go, asked with its memory and its time at that pace, as heavy Litteroi runs do. A reading
+two hearings share, or a hearing that fits its sentence where Whisper's first did not, settles its
+mark without a question, as `IT-osastolle` and `niiden purkkia` did in the check-in. A mic line that
+overlaps a call line in time and repeats its words is that call line heard in the room and stays out
+of `korjattu.md`. The question on a mark that stays gives the hearings that differ. Before the page
 is written, this lists each mark no question names the time of, and it must list none:
 
 ```bash
