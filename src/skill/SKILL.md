@@ -10,7 +10,13 @@ the screen videos never leave the Mac and no session opens them; the transcript,
 `litteroi-cli` reads from the screen videos on the Mac and whose tile the call showed as speaking
 go to Claude. The exceptions are the frames the session looks at to see who was in the call and
 who spoke, as "Asking who spoke" says, and those it picks for the PDF, as "The share in Slack"
-says.
+says. Nothing from the audio or the screen videos goes under `~/.claude`, the drafts folder
+included, which can be synced off the Mac: no frame, crop, contact sheet or clip, and no copy of a
+meeting's folder. `shot` saves frames into the meeting's `kuvat/`, a crop or sheet made from them
+goes there too, for the watcher to delete with the videos, and a backup, such as one before
+`retime`, goes into `~/Downloads/litteroi-test-audio/results/<name>/` and is deleted once the step
+has worked. Text, such as a transcript or a handoff, and the PDF to share may go to
+`~/.claude/drafts/litteroi/`.
 
 ## Steps
 
