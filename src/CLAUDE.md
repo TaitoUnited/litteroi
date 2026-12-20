@@ -10,7 +10,8 @@ records, and `LitteroiWatcher`, a launch agent inside it that records every call
 until it ends, with a menu bar icon while meetings wait for the skill. `src/skill/` is the
 `litteroi` skill for Claude Code, which transcribes the recordings and finishes them with Claude:
 it asks the user who each speaker is, then writes the corrected transcript and the minutes.
-[docs/design.md](docs/design.md) holds the decisions behind it.
+[docs/design.md](docs/design.md) holds the decisions behind it, and [docs/usage.md](docs/usage.md)
+says how a person installs and uses it.
 
 Everything but `README.md` and the licences is in `src/`, and the commands below run from the
 repository's root.
@@ -34,7 +35,8 @@ repository's root.
   being the number of commits on main. It holds `Litteroi.zip`, signed with Developer ID, notarized
   and stapled, which `src/scripts/update.sh` installs. It runs only on a pushed main with no local
   changes, and needs Xcode signed in to the team's account and a notarytool profile named
-  `litteroi`.
+  `litteroi`. The first release also changes the Install section of docs/usage.md from the build to
+  `src/scripts/update.sh`.
 - Signing: `src/App/Signing.xcconfig` signs ad hoc; the untracked `src/App/Signing.local.xcconfig`
   names a development certificate, so macOS keeps the microphone permission across builds. A build
   signed with another certificate matches none of the old grants: macOS asks again for the
@@ -93,8 +95,8 @@ repository's root.
   0.09,0.14,0.55,0.72 Caption`, cut from the screen video under the line said at its time.
   `litteroi-cli shot <meeting folder> <hh:mm:ss[@left,top,width,height]>...` saves those frames
   into the meeting's `kuvat/` for the skill to look at first.
-- Skill: it runs `~/Applications/Litteroi.app/Contents/MacOS/litteroi-cli` and is installed with
-  `ln -s ~/Projects/litteroi/src/skill ~/.claude/skills/litteroi`.
+- Skill: it runs `~/Applications/Litteroi.app/Contents/MacOS/litteroi-cli`, and docs/usage.md says
+  how to link it into `~/.claude/skills`.
 - Update: `src/scripts/update.sh`, which the skill runs first, pulls main and installs the newest
   `litteroi-` release with `gh` when its build is above the installed app's `CFBundleVersion`,
   after Gatekeeper and the team ID check out. It skips a checkout on another branch or with local

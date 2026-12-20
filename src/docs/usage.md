@@ -37,10 +37,42 @@ Litteroi turns Finnish and English meetings into text on your own Mac. Nothing i
 - [`release.sh`](../scripts/release.sh) publishes the app, signed and notarized, as a GitHub
   release that the skill installs; see [design.md](design.md).
 
-Requires macOS 14.2 or later on Apple silicon and the GitHub CLI `gh`, signed in to an account
-that can read this repository. Building it needs Xcode and XcodeGen. The first transcription
-downloads about 3.1 GB of models.
-
 Litteroi tells no one else in the call that it records, and every call is recorded from its
 first seconds. Tell the others when the call starts, and share the transcript only where
 they are fine with it: some countries require everyone's consent to record a call.
+
+## Install
+
+Requires macOS 14.2 or later on Apple silicon, Xcode, XcodeGen and the GitHub CLI `gh`. The first
+transcription downloads about 3.1 GB of models.
+
+1. Clone the repository into `~/Projects/litteroi`, the path the skill uses:
+
+   ```zsh
+   git clone https://github.com/TaitoUnited/litteroi.git ~/Projects/litteroi
+   ```
+
+2. Build the app, which has no release yet, and start its watcher:
+
+   ```zsh
+   (cd ~/Projects/litteroi && \
+     xcodegen generate --spec src/App/project.yml && \
+     xcodebuild -project src/App/Litteroi.xcodeproj -scheme Litteroi \
+     -configuration Release -derivedDataPath src/.build/xcode build && \
+     ditto src/.build/xcode/Build/Products/Release/Litteroi.app \
+     ~/Applications/Litteroi.app && \
+     ~/Applications/Litteroi.app/Contents/MacOS/Litteroi --register-watcher)
+   ```
+
+3. Link the skill into Claude Code:
+
+   ```zsh
+   mkdir -p ~/.claude/skills && \
+     ln -s ~/Projects/litteroi/src/skill ~/.claude/skills/litteroi
+   ```
+
+4. Sign in to GitHub, so that the skill can install releases once there are any:
+
+   ```zsh
+   gh auth login
+   ```
