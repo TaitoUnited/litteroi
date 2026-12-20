@@ -138,8 +138,8 @@
   be biometric data, as under Privacy.
 - Transcribed again on 23.11.2026, that meeting came out as 109 lines: 41 under the user's name,
   the voice the minutes had named as the user's, 36 and 29 under the two colleagues' labels, 2
-  under a fourth label and 1 unknown. The numbers of this and of the page's audio are in
-  `~/Downloads/litteroi-test-audio/results/room-23-nov/results.txt`.
+  under a fourth label and 1 unknown. The numbers of this and of the page's audio were kept in
+  `~/Downloads/litteroi-test-audio/results/room-23-nov/`, which was gone by 2026-12-04.
 - A room can also be on the call through another device, such as a speakerphone on a colleague's
   computer, while the user's Mac is in the same call. The call track then holds the room after the
   network delay, and the far end, and the mic holds the room a second time and the far end as the
@@ -171,8 +171,8 @@
   test kept the mic where the user spoke; the app starts the mic before the call track, which
   puts an echo later still. A far end whose speakers send the user's voice back through a whole
   call, 20 dB down in a mix, read as the room, and a call track that started 0.4 s late against
-  the mic put the room of 3.12.2026 on the echo's side, where the mic stays in. The figures are in
-  `~/Downloads/litteroi-test-audio/results/room-on-call/results.txt`.
+  the mic put the room of 3.12.2026 on the echo's side, where the mic stays in. The figures were
+  kept in `~/Downloads/litteroi-test-audio/results/room-on-call/`, which was gone by 2026-12-09.
 
 ## Finishing with Claude
 
@@ -683,8 +683,8 @@
   standard Finnish. Its gain is on dialects, which FLEURS does not have, and no meeting audio was
   compared, since no meeting has a transcript a person wrote: `korjattu.md` is rewritten from
   large-v3's own text, so large-v3 would win against it.
-- The clips, each engine's text, `results-<engine>.tsv` with each clip's errors and the scripts are
-  in `~/Downloads/litteroi-test-audio/results/compare-gaik/`.
+- The clips, each engine's text, `results-<engine>.tsv` with each clip's errors and the scripts were
+  kept in `~/Downloads/litteroi-test-audio/results/compare-gaik/`, which was gone by 2026-12-09.
 
 ## Distribution
 
