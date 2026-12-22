@@ -107,9 +107,9 @@ The tool is `~/Applications/Litteroi.app/Contents/MacOS/litteroi-cli`.
    page where the user answers the questions of every meeting that waits, as "The page" says.
    The reply gives the one page's address, names each meeting on it by its date and name with its
    count of questions, says to answer on that page and paste the prompt that its button, or
-   `Enter` from the last answer, copies, and ends the turn there. The next-step box under that
-   reply carries no question and no button that takes every guess at once: the page is where the
-   user answers.
+   `Enter` from the last answer, copies, and ends the turn there. That reply still ends on a
+   question, as every reply does, such as whether the answers on the page are given, and no button
+   under it takes every guess at once: the page is where the user answers.
 
 5. Once the user has answered, by the page's prompt or in the chat, put the names into
    `korjattu.md`, write `muistio.md`, add to the glossary as below, delete `kysymykset.md` once
