@@ -18,6 +18,14 @@ goes there too, for the watcher to delete with the videos, and a backup, such as
 has worked. Text, such as a transcript or a handoff, and the PDF to share may go to
 `~/.claude/drafts/litteroi/`.
 
+One session holds every meeting that waits. When another open session holds meetings that wait on
+the user's answers, this one takes them over: it reads that session's handoff, or writes one into
+`~/.claude/drafts/litteroi/` from its transcript, archives that session, and takes a title that
+covers every meeting it now holds. When the app refuses the archive, the reply names that session
+and asks the user to archive it. On 22.12.2026 a session started for one meeting while another held
+four, and the user wrote "you should archive the old one when we do this", then "also the title is
+misleading it also includes other litterointis".
+
 ## Steps
 
 The tool is `~/Applications/Litteroi.app/Contents/MacOS/litteroi-cli`.
